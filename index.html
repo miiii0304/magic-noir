@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080F29">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MAGIC NOIR">
+<title>MAGIC NOIR</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080F29'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23D8BC80' stroke-width='1.2'/%3E%3Cpath d='M38 15a17 17 0 1 0 11 29A14 14 0 1 1 38 15z' fill='%23F4DEAA'/%3E%3Cpath d='M24 20l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z' fill='%23F4DEAA'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで上品。高級ホテルの夜のラウンジ。
+   IDEA: 夜のお城の招待状 — 金箔の細い罫線で縁取られたカード。
+   PICTURE: 月と星空に浮かぶオリジナルのお城のシルエット。
+   COLOUR/TYPE: ネイビー×ゴールド / Cormorant Garamond + しっぽり明朝 + Zen Kaku Gothic。
+   LAYOUT: スマホは1列+下部ナビ、PCは左サイドナビ+2列。 */
+:root{--bg:#080F29;--card:#15203C;--card2:#1c2a4f;--gold:#D8BC80;--champ:#F4DEAA;--ink:#E6D5B0;--mute:rgba(230,213,176,.66);--line:rgba(216,188,128,.30);--soft:rgba(216,188,128,.12);
+--serif:'Cormorant Garamond','Shippori Mincho',serif;--mincho:'Shippori Mincho','Cormorant Garamond',serif;--sans:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;color-scheme:dark}
+:root[data-mtheme=starlight]{--bg:#0A1640;--card:#182a58;--card2:#20356a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.7 var(--sans);overflow-x:clip;min-height:100vh;min-height:100dvh}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v10h4.5v-5h3v5H18V10"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v2c0 3 4 5 4 7s-4 4-4 7v2M16 3v2c0 3-4 5-4 7s4 4 4 7v2"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+<symbol id="i-journey" viewBox="0 0 24 24"><path d="M3 12.5 21 5l-6.5 15-3-6.5z M11.5 13.5 21 5"/></symbol>
+<symbol id="i-park" viewBox="0 0 24 24"><path d="M4 21V12l2-2 2 2V9l4-6 4 6v3l2-2 2 2v9zM10 21v-4a2 2 0 0 1 4 0v4"/></symbol>
+<symbol id="i-gem" viewBox="0 0 24 24"><path d="M6.5 4h11L21 9l-9 11L3 9zM3 9h18M9.5 4 12 20l2.5-16"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h12v4a6 6 0 0 1-12 0zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8.5 3c0 1.5 1 1.5 1 3.5M12.5 3c0 1.5 1 1.5 1 3.5"/></symbol>
+<symbol id="i-album" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 3v18M11 9h6M11 13h4"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><path d="M7 4h13v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8h3zM7 8v10M10 8h7M10 12h7M10 16h4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A8 8 0 1 1 9.5 5a6.5 6.5 0 0 0 9.5 9.5z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.7 5.2 2.6 7.6 8 9-5.4 1.4-7.3 3.8-8 9-.7-5.2-2.6-7.6-8-9 5.4-1.4 7.3-3.8 8-9z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 18h16M4.5 18 3 8l5 4 4-7 4 7 5-4-1.5 10"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20 15 9M14 3.5v3M20.5 10h-3M18.5 5.5l-2 2M19 14l1 1M9.5 4.5l1 1"/></symbol>
+<symbol id="i-balloon" viewBox="0 0 24 24"><path d="M12 3a5.5 6.5 0 1 0 .01 0zM12 16l-1.2 2h2.4zM12 18c0 2-2 1.8-2 3.5"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
+<symbol id="logo" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#D8BC80" stroke-width="1"/><circle cx="60" cy="60" r="46" fill="none" stroke="#D8BC80" stroke-width=".5" stroke-dasharray="1 3"/><path d="M70 26a35 35 0 1 0 23 60A29 29 0 1 1 70 26z" fill="url(#lg)"/><path d="M42 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F4DEAA"/><circle cx="54" cy="52" r="1.2" fill="#F4DEAA"/><circle cx="36" cy="58" r=".9" fill="#F4DEAA"/><path d="M60 4v6M60 110v6M4 60h6M110 60h6" stroke="#D8BC80" stroke-width="1"/></symbol>
+<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3D2"/><stop offset=".55" stop-color="#F4DEAA"/><stop offset="1" stop-color="#C9A764"/></linearGradient></defs>
+</svg>
+
+<style>
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#bgphoto{position:fixed;inset:0;z-index:0;background:center/cover no-repeat;opacity:0;transition:opacity .8s}
+#bgphoto.on{opacity:.42}
+#bgphoto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,15,41,.55),rgba(8,15,41,.85) 60%,var(--bg))}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 40% at 70% 0%,rgba(216,188,128,.10),transparent 70%),radial-gradient(50% 50% at 0% 100%,rgba(60,80,160,.18),transparent 70%)}
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 45%,#13204a,var(--bg) 70%);display:grid;place-content:center;justify-items:center;gap:14px;transition:opacity .9s ease,visibility .9s}
+#splash.out{opacity:0;visibility:hidden}
+#splash svg{width:132px;height:132px;animation:lgIn 1.8s cubic-bezier(.2,.7,.2,1) both;filter:drop-shadow(0 0 22px rgba(244,222,170,.45))}
+#splash .wm{font:500 34px/1 var(--serif);letter-spacing:.32em;color:var(--champ);padding-left:.32em;animation:wmIn 1.6s .5s ease both}
+#splash p{margin:0;font:italic 500 18px var(--serif);color:var(--gold);letter-spacing:.12em;animation:wmIn 1.4s 1s ease both}
+@keyframes lgIn{from{opacity:0;transform:scale(.82) rotate(-12deg);filter:blur(8px)}to{opacity:1;transform:none}}
+@keyframes wmIn{from{opacity:0;letter-spacing:.6em;filter:blur(4px)}to{opacity:1}}
+</style>
+<canvas id="sky"></canvas><div id="bgphoto"></div><div class="glow"></div>
+<div id="splash" role="presentation"><svg><use href="#logo"/></svg><div class="wm">MAGIC NOIR</div><p>Beyond the Magic</p></div>
+
+<style>
+.shell{position:relative;z-index:1}
+nav.tabs{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(8,15,41,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+nav.tabs a{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:12px;color:var(--mute);transition:color .3s}
+nav.tabs a .en{font:600 13px/1.1 var(--serif);letter-spacing:.06em}
+nav.tabs a .jp{font-size:11px;line-height:1.2}
+nav.tabs a.on{color:var(--champ)}
+nav.tabs a.on .ic{filter:drop-shadow(0 0 6px rgba(244,222,170,.7))}
+nav.tabs .brand{display:none}
+main{max-width:1080px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px) calc(110px + env(safe-area-inset-bottom))}
+main.fade{animation:fade .55s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (min-width:900px){
+ nav.tabs{top:0;right:auto;width:236px;grid-template-columns:1fr;align-content:start;gap:4px;padding:28px 16px;border-top:0;border-right:1px solid var(--line)}
+ nav.tabs .brand{display:grid;justify-items:center;gap:8px;margin:0 0 26px}
+ nav.tabs .brand svg{width:64px;height:64px}
+ nav.tabs .brand b{font:500 20px/1 var(--serif);letter-spacing:.28em;color:var(--champ)}
+ nav.tabs .brand i{font:italic 500 14px var(--serif);color:var(--gold)}
+ nav.tabs a{grid-template-columns:24px 1fr;justify-items:start;align-items:center;column-gap:12px;padding:10px 14px}
+ nav.tabs a .ic{grid-row:span 2}
+ nav.tabs a .en{font-size:16px}
+ nav.tabs a.on{background:var(--soft)}
+ main{margin-left:236px;padding:36px 40px 60px}
+ .shell main{max-width:1000px}
+}
+/* common */
+.card{position:relative;background:linear-gradient(160deg,color-mix(in srgb,var(--card2) 94%,transparent),color-mix(in srgb,var(--card) 94%,transparent));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 40px -24px rgba(0,0,0,.8)}
+.card::after{content:"";position:absolute;inset:5px;border:1px solid rgba(216,188,128,.10);border-radius:14px;pointer-events:none}
+.orn::before{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:var(--bg);border:1px solid var(--gold);z-index:1}
+.kicker{margin:0;font:600 14px/1.2 var(--serif);letter-spacing:.2em;color:var(--gold)}
+.sec{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:34px 0 14px}
+.sec h2{margin:0;font:500 24px/1.1 var(--serif);letter-spacing:.1em;color:var(--champ)}
+.sec h2 small{display:block;font:500 13px/1.4 var(--sans);letter-spacing:.04em;color:var(--mute);margin-top:4px}
+.ptitle{margin:4px 0 22px}
+.ptitle h1{margin:0;font:500 clamp(32px,6vw,44px)/1.05 var(--serif);letter-spacing:.12em;color:var(--champ)}
+.ptitle p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.jt{font:600 clamp(20px,4.6vw,26px)/1.45 var(--mincho);color:var(--champ);margin:8px 0;text-wrap:balance}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--champ);cursor:pointer;font-size:15px;transition:background .25s,transform .15s;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn:active{transform:scale(.97)}
+.btn.solid{background:linear-gradient(135deg,#F4DEAA,#D8BC80 60%,#bb9a5c);color:#141a33;border-color:transparent;font-weight:700}
+.btn.ghost{border-color:transparent;color:var(--mute)}
+.btn.icon{width:44px;padding:0}
+.btn.danger{border-color:#c97a6b;color:#f0b5a8}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+:focus-visible{outline:2px solid var(--champ);outline-offset:2px}
+.grid2{display:grid;gap:16px}
+@media (min-width:760px){.grid2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.num{font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.empty{text-align:center;padding:28px 16px;color:var(--mute)}
+.empty .ic{width:34px;height:34px;color:var(--gold);margin-bottom:6px}
+</style>
+<div class="shell">
+<nav class="tabs" aria-label="メインメニュー">
+ <div class="brand"><svg><use href="#logo"/></svg><b>MAGIC NOIR</b><i>Beyond the Magic</i></div>
+ <a href="#home" data-v="home"><svg class="ic"><use href="#i-home"/></svg><span class="en">HOME</span><span class="jp">ホーム</span></a>
+ <a href="#countdown" data-v="countdown"><svg class="ic"><use href="#i-hourglass"/></svg><span class="en">COUNTDOWN</span><span class="jp">カウントダウン</span></a>
+ <a href="#savings" data-v="savings"><svg class="ic"><use href="#i-coins"/></svg><span class="en">SAVINGS</span><span class="jp">ディズニー貯金</span></a>
+ <a href="#options" data-v="options"><svg class="ic"><use href="#i-gear"/></svg><span class="en">SETTINGS</span><span class="jp">設定</span></a>
+</nav>
+
+<style>
+/* home */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mark{display:flex;align-items:center;gap:12px}
+.mark svg{width:46px;height:46px}
+.mark b{display:block;font:500 22px/1 var(--serif);letter-spacing:.3em;color:var(--champ)}
+.mark i{font:italic 500 14px var(--serif);color:var(--gold);letter-spacing:.06em}
+@media (min-width:900px){.top .mark{visibility:hidden}}
+.greet{text-align:right;font-size:13px;color:var(--mute);line-height:1.4}
+.scene{position:relative;margin:8px -4px 6px;aspect-ratio:400/210;max-height:340px;width:calc(100% + 8px)}
+.scene svg{width:100%;height:100%;display:block}
+.scene .win{animation:flick 4s ease-in-out infinite}
+.scene .win:nth-of-type(2n){animation-delay:-1.7s}
+@keyframes flick{0%,100%{opacity:.95}50%{opacity:.55}}
+.scene .tw{animation:tw 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.scene .tw:nth-of-type(2){animation-delay:-1.1s}.scene .tw:nth-of-type(3){animation-delay:-2.2s}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+.tag{text-align:center;margin:0 0 6px}
+.tag b{display:block;font:italic 500 clamp(24px,5vw,32px)/1.1 var(--serif);color:var(--champ);letter-spacing:.06em}
+.tag span{font:500 14px var(--mincho);color:var(--gold);letter-spacing:.2em}
+.cd{text-align:center;padding:30px 20px 26px}
+.big{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:6px 0 2px;color:var(--champ)}
+.big b{font:500 clamp(72px,18vw,112px)/1 var(--serif);background:linear-gradient(180deg,#FFF6DC,#F4DEAA 45%,#C6A35F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(244,222,170,.25))}
+.big span{font:600 18px var(--serif);letter-spacing:.2em;color:var(--gold)}
+.dest{font:600 15px/1.3 var(--serif);letter-spacing:.14em;color:var(--champ);margin:10px 0 0}
+.dest small{display:block;font:500 13px var(--sans);letter-spacing:.04em;color:var(--mute)}
+.dates{margin:8px 0 0;font-size:14px;color:var(--ink)}
+.hint{margin:12px auto 0;max-width:30em;font:500 14px/1.7 var(--mincho);color:var(--gold)}
+.magic{border-color:var(--champ);animation:aura 3.5s ease-in-out infinite}
+@keyframes aura{0%,100%{box-shadow:0 0 0 0 rgba(244,222,170,.0),0 18px 40px -24px #000}50%{box-shadow:0 0 38px 2px rgba(244,222,170,.28),0 18px 40px -24px #000}}
+body.magicday .scene .halo{opacity:1}
+.sv{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{width:112px;height:112px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .bgc{stroke:rgba(216,188,128,.16)}
+.ring .fg{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:500 28px/1 var(--serif);color:var(--champ)}
+.ring small{font-size:11px;color:var(--mute);letter-spacing:.1em}
+.sv .amt{font:500 clamp(28px,6vw,36px)/1.1 var(--serif);color:var(--champ)}
+.sv dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
+.sv dt{color:var(--mute)}.sv dd{margin:0;text-align:right}
+.spell{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.spell .ic{width:34px;height:34px;color:var(--champ)}
+.spell p{margin:4px 0 0;font:500 17px/1.8 var(--mincho);color:var(--ink);text-wrap:pretty}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.menu a,.menu button{position:relative;display:grid;justify-items:center;gap:4px;padding:16px 6px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(21,32,60,.7);cursor:pointer;text-align:center;transition:background .25s,transform .2s}
+.menu a:hover,.menu button:hover{background:rgba(216,188,128,.1);transform:translateY(-2px)}
+.menu .ic{width:28px;height:28px;color:var(--champ)}
+.menu .en{font:600 13px/1.15 var(--serif);letter-spacing:.08em;color:var(--champ)}
+.menu .jp{font-size:11px;color:var(--mute);line-height:1.3}
+.menu .soon{opacity:.55}
+.menu .soon::after{content:"SOON";position:absolute;top:6px;right:8px;font:600 10px var(--serif);letter-spacing:.14em;color:var(--gold)}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:thin}
+.rail>*{flex:none;scroll-snap-align:start}
+.ph{position:relative;width:min(62vw,240px);aspect-ratio:4/5;border-radius:14px;background:#0d1634 center/cover no-repeat;border:1px solid var(--line);box-shadow:0 14px 30px -18px #000}
+.ph::after{content:"";position:absolute;inset:6px;border:1px solid rgba(244,222,170,.35);border-radius:10px;pointer-events:none}
+.ph button{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(8,15,41,.7);display:grid;place-items:center;cursor:pointer;z-index:2;color:var(--champ)}
+.ph button .ic{width:16px;height:16px}
+.addph{width:min(40vw,160px);aspect-ratio:4/5;border-radius:14px;border:1px dashed var(--line);display:grid;place-content:center;justify-items:center;gap:6px;color:var(--gold);cursor:pointer;font-size:13px;text-align:center;padding:10px}
+.addph input,.filebtn input{display:none}
+.filebtn{cursor:pointer}
+</style>
+<main id="app" aria-live="polite"></main>
+</div>
+
+<style>
+/* countdown & savings */
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px auto 4px;max-width:420px}
+.clock div{border:1px solid var(--line);border-radius:12px;padding:10px 4px;background:rgba(8,15,41,.45)}
+.clock b{display:block;font:500 clamp(26px,7vw,36px)/1 var(--serif);color:var(--champ);font-variant-numeric:tabular-nums}
+.clock span{font:600 11px var(--serif);letter-spacing:.16em;color:var(--mute)}
+.list{display:grid;gap:12px}
+.trip{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px}
+.trip .badge{width:62px;text-align:center;border-right:1px solid var(--line);padding-right:12px}
+.trip .badge b{display:block;font:500 30px/1 var(--serif);color:var(--champ)}
+.trip .badge small{font:600 11px var(--serif);letter-spacing:.12em;color:var(--mute)}
+.trip h3{margin:0;font:600 16px/1.4 var(--mincho);color:var(--champ)}
+.trip p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.trip.past{opacity:.6}
+.acts{display:flex;gap:2px}
+.acts .btn{width:40px;min-height:40px;padding:0;border-color:transparent;color:var(--mute)}
+.bar{height:8px;border-radius:9px;background:rgba(216,188,128,.15);overflow:hidden;margin:14px 0 8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b8975a,#F4DEAA);border-radius:9px;transition:width 1.2s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 12px rgba(244,222,170,.5)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{border:1px solid var(--soft);border-radius:12px;padding:10px 12px;background:rgba(8,15,41,.35)}
+.stats span{display:block;font-size:12px;color:var(--mute)}
+.stats b{font:500 21px/1.3 var(--serif);color:var(--champ)}
+.total b.huge{display:block;font:500 clamp(44px,11vw,64px)/1.05 var(--serif);color:var(--champ)}
+.mem{padding:18px}
+.mhead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);background:radial-gradient(circle at 35% 30%,#2a3a68,#121b38);color:var(--champ)}
+.mhead h3{margin:0;font:600 17px/1.3 var(--mincho);color:var(--champ)}
+.mhead p{margin:0;font-size:13px;color:var(--mute)}
+.mhead .mt{font:500 22px var(--serif);color:var(--champ);text-align:right}
+.masu{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:14px 0 8px}
+.masu button{aspect-ratio:1;border-radius:7px;border:1px dashed rgba(216,188,128,.38);background:rgba(8,15,41,.4);cursor:pointer;padding:0;position:relative}
+.masu button.f{border:1px solid #e9cf95;background:radial-gradient(circle at 35% 30%,#fff2cf,#e2c486 55%,#b18f52);cursor:default;box-shadow:0 0 8px rgba(244,222,170,.35)}
+.masu button.f::after{content:"";position:absolute;inset:28%;background:#7d6233;opacity:.45;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.masu button.nx{border-style:solid;border-color:var(--champ);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(244,222,170,.5)}50%{box-shadow:0 0 0 5px rgba(244,222,170,0)}}
+.mfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.hist h4{margin:18px 0 6px;display:flex;justify-content:space-between;font:600 14px var(--serif);letter-spacing:.1em;color:var(--gold)}
+.hrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
+.hrow .av{width:34px;height:34px}.hrow .av .ic{width:17px;height:17px}
+.hrow p{margin:0;font-size:14px;line-height:1.4}
+.hrow small{color:var(--mute);font-size:12px}
+.hrow .num{font-size:18px;color:var(--champ);text-align:right}
+.hrow .num.neg{color:#e7a596}
+/* settings */
+.set{display:grid;gap:14px}
+.set .card{padding:20px}
+.set h3{margin:0 0 4px;font:600 17px/1.3 var(--serif);letter-spacing:.12em;color:var(--champ)}
+.set h3 small{font:500 13px var(--sans);letter-spacing:0;color:var(--mute);margin-left:8px}
+.set p{margin:4px 0 12px;font-size:14px;color:var(--mute)}
+.sw{position:relative;width:56px;height:32px;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:99px;border:1px solid var(--line);background:rgba(8,15,41,.6);transition:.3s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:.3s}
+.sw input:checked+span{background:rgba(216,188,128,.3)}
+.sw input:checked+span::after{left:27px;background:var(--champ);box-shadow:0 0 10px rgba(244,222,170,.7)}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.themes label{position:relative;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:grid;gap:8px}
+.themes input{position:absolute;opacity:0}
+.themes label:has(input:checked){border-color:var(--champ);box-shadow:0 0 0 1px var(--champ)}
+.themes i{display:block;height:44px;border-radius:9px;border:1px solid var(--soft)}
+.themes span{font:600 14px var(--serif);letter-spacing:.08em;color:var(--champ)}
+.themes small{font-size:12px;color:var(--mute)}
+.themes .off{opacity:.45;cursor:default}
+.bgprev{width:100%;max-width:280px;aspect-ratio:16/10;border-radius:12px;border:1px solid var(--line);background:#0d1634 center/cover;margin-bottom:12px;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.mlist{display:grid;gap:8px;margin-bottom:12px}
+.mlist div{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.ver{text-align:center;padding:26px 0 0;color:var(--mute);font-size:13px}
+.ver svg{width:54px;height:54px;display:block;margin:0 auto 6px}
+.ver b{display:block;font:500 18px var(--serif);letter-spacing:.3em;color:var(--champ)}
+</style>
+
+<style>
+/* modal, toast, particles */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;background:rgba(3,6,20,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+.modal.show{opacity:1}
+.modal[hidden]{display:none}
+.sheet{width:min(560px,100%);max-height:88vh;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.modal.show .sheet{transform:none}
+@media (min-width:640px){.modal{place-items:center}.sheet{border-radius:22px;padding:28px}}
+.sheet h2{margin:0 0 4px;font:500 24px/1.2 var(--serif);letter-spacing:.12em;color:var(--champ)}
+.sheet .sub{margin:0 0 18px;font-size:13px;color:var(--mute)}
+.fl{display:grid;gap:6px;margin-bottom:14px}
+.fl>span{font-size:13px;color:var(--gold)}
+.inp{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(8,15,41,.6);font-size:16px;color:var(--ink)}
+.inp:focus{outline:none;border-color:var(--champ);box-shadow:0 0 0 3px rgba(244,222,170,.15)}
+textarea.inp{min-height:110px;resize:vertical;font-size:13px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:99px;border:1px solid var(--line);font-size:14px;transition:.2s}
+.chips input:checked+span{background:rgba(216,188,128,.22);border-color:var(--champ);color:var(--champ)}
+.chips input:focus-visible+span{outline:2px solid var(--champ)}
+.chips.icons span{width:46px;padding:0;justify-content:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mact{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.check{display:flex;gap:10px;align-items:center;margin-bottom:14px;cursor:pointer;font-size:15px}
+.check input{width:20px;height:20px;accent-color:#D8BC80}
+#toast{position:fixed;z-index:70;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);padding:12px 20px;border-radius:99px;background:rgba(21,32,60,.96);border:1px solid var(--gold);color:var(--champ);font-size:14px;opacity:0;pointer-events:none;transition:.35s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:900px){#toast{bottom:32px;left:calc(50% + 118px)}}
+.pt{position:fixed;z-index:60;pointer-events:none;background:radial-gradient(circle,#fffaf0,#F4DEAA 45%,#D8BC80);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#cele{position:fixed;inset:0;z-index:80;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;background:radial-gradient(circle at 50% 45%,rgba(40,52,100,.92),rgba(5,9,26,.96) 70%);padding:24px;cursor:pointer}
+#cele[hidden]{display:none}
+#cele svg{width:110px;height:110px;filter:drop-shadow(0 0 26px rgba(244,222,170,.6));animation:lgIn 1.4s ease both}
+#cele h2{margin:0;font:italic 500 clamp(36px,9vw,56px)/1.05 var(--serif);color:var(--champ);animation:wmIn 1.4s .3s both}
+#cele p{margin:0;font:500 17px/1.8 var(--mincho);color:var(--ink);animation:wmIn 1.4s .7s both}
+#cele small{color:var(--mute);margin-top:14px}
+</style>
+<div class="modal" id="modal" hidden><div class="sheet card orn" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<div id="cele" hidden><svg><use href="#logo"/></svg><h2 id="celeT">Wish Granted</h2><p id="celeP"></p><small>タップして閉じる</small></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3D2"/><stop offset="1" stop-color="#C9A764"/></linearGradient></defs></svg>
+
+<script>
+{
+const VERSION='1.0.0';
+const KEY='magicnoir.data.v1';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const yen=n=>(n<0?'-':'')+'¥'+Math.round(Math.abs(n||0)).toLocaleString('ja-JP');
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ds(new Date());
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const diffDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const WD='日月火水木金土';
+const jd=s=>{if(!s)return '';const d=pd(s);return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} (${WD[d.getDay()]})`};
+const icon=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+
+const DEST={land:['TOKYO DISNEYLAND','東京ディズニーランド'],sea:['TOKYO DISNEYSEA','東京ディズニーシー'],both:['LAND & SEA','ランド＆シー'],overseas:['OVERSEAS PARK','海外パーク']};
+const MICONS=['star','moon','crown','heart','spark','wand','balloon','park'];
+const SPELLS=['今日という日にも、小さな魔法が隠れています。','星がひとつ瞬くたびに、次の旅が近づいています。','夢を数える時間も、旅のはじまり。','コインひとつぶんの魔法を、今日も貯めましょう。','夜空を見上げたら、お城の灯りを思い出して。','ときめきは、いつでもポケットの中に。','いつもの道も、物語の一ページ。','願いごとは、言葉にした瞬間から動き出します。','今日がんばった自分に、ささやかな拍手を。','魔法は、信じる人のそばで静かに光ります。','まだ見ぬ景色が、あなたを待っています。','お気に入りの一曲で、心の中にパレードを。','大人になっても、夢見る力は色あせない。','月明かりのように、やさしい一日を。','小さな楽しみを、ひとつ予定に書き込んで。','思い出は、何度でも開ける心の宝箱。','深呼吸ひとつで、気分はもうゲートの前。','きらめきは、毎日の中にこそ。','次に会えるその日まで、物語は続いています。','今日の一歩が、あの夜景へつながっています。','疲れた日は、星を数えて眠りましょう。','ワクワクは、準備しているときから始まっています。','ていねいに過ごす時間も、ひとつの魔法。','あなたの笑顔が、いちばんの魔法です。','大切な人と、次の約束をしてみませんか。','まぶしい朝も、静かな夜も、物語の舞台。','夢を叶える準備は、もう始まっています。','きょうも、自分だけのときめきを。','ひとさじの勇気と、ひとかけらの遊び心を。','窓の外の星も、きっとあなたを応援しています。','ゆっくり進む日も、魔法はちゃんと育っています。'];
+
+/* ---------- データ ---------- */
+function fresh(){return{v:1,profile:{name:''},prefs:{anim:true,theme:'noir',bg:null},trips:[],savings:{goal:0,goalMode:'trip',goalDate:'',members:[{id:uid(),name:'わたし',icon:'star',unit:500}],entries:[]},favs:[],meta:{celebrated:0,created:today()}}}
+function migrate(d){
+ const f=fresh();if(!d||typeof d!=='object')return f;
+ const o={...f,...d};
+ o.profile={...f.profile,...(d.profile||{})};o.prefs={...f.prefs,...(d.prefs||{})};
+ o.savings={...f.savings,...(d.savings||{})};
+ if(!Array.isArray(o.savings.members))o.savings.members=f.savings.members;
+ if(!Array.isArray(o.savings.entries))o.savings.entries=[];
+ if(!Array.isArray(o.trips))o.trips=[];if(!Array.isArray(o.favs))o.favs=[];
+ o.meta={...f.meta,...(d.meta||{})};o.v=1;return o;
+}
+/* 保存先はここだけで切り替え。将来は同じ load/save を持つ SupabaseStore に差し替え可能 */
+const Store={ok:true,
+ load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){this.ok=false;return null}},
+ save(s){try{localStorage.setItem(KEY,JSON.stringify(s));this.ok=true}catch(e){this.ok=false}}};
+let S=migrate(Store.load());
+const save=()=>Store.save(S);
+
+const PhotoDB=(()=>{let dbp=null;const mem=new Map();
+ function open(){if(dbp)return dbp;dbp=new Promise(res=>{try{const r=indexedDB.open('magicnoir-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return dbp}
+ async function tx(mode,fn){const db=await open();if(!db)return null;return new Promise(res=>{try{const t=db.transaction('photos',mode);const q=fn(t.objectStore('photos'));t.oncomplete=()=>res(q.result===undefined?true:q.result);t.onerror=()=>res(null);t.onabort=()=>res(null)}catch(e){res(null)}})}
+ return{
+  async put(id,data){mem.set(id,data);return (await tx('readwrite',s=>s.put(data,id)))!=null},
+  async get(id){if(mem.has(id))return mem.get(id);const v=await tx('readonly',s=>s.get(id));if(typeof v==='string'){mem.set(id,v);return v}return null},
+  async del(id){mem.delete(id);await tx('readwrite',s=>s.delete(id))},
+  async clear(){mem.clear();await tx('readwrite',s=>s.clear())}};
+})();
+
+/* ---------- 計算 ---------- */
+const sum=a=>a.reduce((t,e)=>t+(+e.amount||0),0);
+const total=()=>sum(S.savings.entries);
+const memberTotal=id=>sum(S.savings.entries.filter(e=>e.memberId===id));
+const member=id=>S.savings.members.find(m=>m.id===id);
+const sortedTrips=()=>S.trips.filter(t=>!t.undecided&&t.start).sort((a,b)=>a.start.localeCompare(b.start));
+const tripEnd=t=>t.end&&t.end>=t.start?t.end:t.start;
+function nextTrip(){const t=today();return sortedTrips().find(x=>tripEnd(x)>=t)||null}
+function tripStatus(tr){if(!tr)return null;const t=today();if(t>=tr.start&&t<=tripEnd(tr))return{mode:'today',day:diffDays(tr.start,t)+1,len:diffDays(tr.start,tripEnd(tr))+1};return{mode:'upcoming',days:diffDays(t,tr.start)}}
+function targetDate(){if(S.savings.goalMode==='custom'&&S.savings.goalDate)return S.savings.goalDate;const n=nextTrip();return n?n.start:''}
+function plan(){const g=+S.savings.goal||0,tot=total(),rem=Math.max(0,g-tot),pct=g?Math.min(100,Math.max(0,tot/g*100)):0,td=targetDate();let days=null,perDay=null,perMonth=null;
+ if(td){days=diffDays(today(),td);if(days>0){perDay=rem/days;perMonth=rem/Math.max(1,days/30.44)}}return{g,tot,rem,pct,td,days,perDay,perMonth}}
+const destLabel=t=>{const d=DEST[t.dest]||DEST.land;return t.dest==='overseas'&&t.overseas?[d[0],t.overseas]:d};
+const animOn=()=>S.prefs.anim&&!reduce.matches;
+function nearMsg(d){if(d<=1)return'いよいよ明日。今夜は早めにおやすみなさい。';if(d<=7)return'あと少し。持ち物とチケットを、もう一度確認しておきましょう。';if(d<=30)return'カレンダーをめくるたびに、ときめきが近づいてきます。';if(d<=100)return'ゆっくり準備を楽しむ季節。行きたい場所を思い描いて。';return'まだ先の旅。だからこそ、毎日少しずつ魔法を貯めていけます。'}
+const spell=()=>{const d=new Date(),s=new Date(d.getFullYear(),0,0);return SPELLS[Math.floor((d-s)/864e5)%SPELLS.length]};
+const greet=()=>{const h=new Date().getHours();return h<5?'素敵な夜を':h<11?'おはようございます':h<18?'こんにちは':'こんばんは'};
+
+/* ---------- 表示 ---------- */
+const MENU=[['countdown','hourglass','COUNTDOWN','カウントダウン',0],['savings','coins','SAVINGS','ディズニー貯金',0],['journey','journey','JOURNEY','旅行計画',2],['park','park','PARK GUIDE','パーク攻略',2],['collection','gem','COLLECTION','コレクション',3],['wish','star','WISH LIST','欲しいもの',3],['gourmet','cup','GOURMET','パークフード',3],['memories','album','MEMORIES','思い出アルバム',3],['news','news','MAGIC NEWS','最新情報',4],['options','gear','SETTINGS','設定',0]];
+
+const SCENE=`<svg viewBox="0 0 400 210" role="img" aria-label="月夜に浮かぶお城">
+<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22305c"/><stop offset="1" stop-color="#0b1332"/></linearGradient>
+<radialGradient id="mg"><stop offset="0" stop-color="#F4DEAA" stop-opacity=".5"/><stop offset="1" stop-color="#F4DEAA" stop-opacity="0"/></radialGradient>
+<radialGradient id="hg"><stop offset="0" stop-color="#F4DEAA" stop-opacity=".35"/><stop offset="1" stop-color="#F4DEAA" stop-opacity="0"/></radialGradient>
+<mask id="cm"><rect width="400" height="210" fill="#fff"/><circle cx="331" cy="40" r="19" fill="#000"/></mask></defs>
+<ellipse class="halo" cx="200" cy="175" rx="150" ry="120" fill="url(#hg)" opacity=".45" style="transition:opacity 1s"/>
+<circle cx="320" cy="48" r="52" fill="url(#mg)"/><circle cx="320" cy="48" r="21" fill="#F4DEAA" mask="url(#cm)"/>
+<g fill="#F4DEAA"><path class="tw" d="M70 40l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="tw" d="M118 22l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/><path class="tw" d="M262 30l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g>
+<g fill="url(#cg)" stroke="#D8BC80" stroke-width=".8" stroke-linejoin="round">
+<path d="M120 192v-34h8v-6h8v6h8v-6h8v6h96v-6h8v6h8v-6h8v6h8v34z"/>
+<rect x="128" y="132" width="14" height="60"/><path d="M124 134l11-30 11 30z"/>
+<rect x="258" y="132" width="14" height="60"/><path d="M254 134l11-30 11 30z"/>
+<rect x="150" y="100" width="20" height="92"/><path d="M146 102l14-44 14 44z"/>
+<rect x="230" y="100" width="20" height="92"/><path d="M226 102l14-44 14 44z"/>
+<rect x="166" y="118" width="68" height="74"/>
+<path d="M166 120h68l-6-14h-56z"/>
+<rect x="187" y="66" width="26" height="54"/><path d="M182 68l18-52 18 52z"/>
+<path d="M200 16V4" fill="none"/><path d="M200 4l9 3-9 3z" fill="#D8BC80" stroke="none"/>
+<path d="M160 58V50M240 58V50M135 104v-7M265 104v-7" fill="none"/>
+</g>
+<g fill="#F4DEAA"><rect class="win" x="196" y="80" width="8" height="12" rx="4"/><rect class="win" x="157" y="122" width="6" height="10" rx="3"/><rect class="win" x="237" y="122" width="6" height="10" rx="3"/><rect class="win" x="178" y="134" width="6" height="10" rx="3"/><rect class="win" x="216" y="134" width="6" height="10" rx="3"/><rect class="win" x="132" y="150" width="5" height="8" rx="2.5"/><rect class="win" x="263" y="150" width="5" height="8" rx="2.5"/></g>
+<path d="M190 192v-20a10 10 0 0 1 20 0v20z" fill="#F4DEAA" opacity=".35"/>
+<path d="M0 200q100-24 200-8t200-6v24H0z" fill="#060c22"/></svg>`;
+
+function vHome(){
+ const n=nextTrip(),st=tripStatus(n),p=plan(),name=S.profile.name.trim(),magic=st&&st.mode==='today';
+ document.body.classList.toggle('magicday',!!magic);
+ const undecided=S.trips.filter(t=>t.undecided).length;
+ let cd;
+ if(magic){const dl=destLabel(n);
+  cd=`<section class="card orn cd magic"><p class="kicker">TODAY IS THE DAY</p><h2 class="jt">ようこそ、魔法の一日へ。</h2>
+  <div class="big">${st.len>1?`<span>DAY</span><b>${st.day}</b><span>/ ${st.len}</span>`:`<b>${icon('spark')}</b>`}</div>
+  <p class="dest">${esc(dl[0])}<small>${esc(dl[1])}</small></p><p class="hint">${name?esc(name)+'さん、':''}今日はとびきりの物語を。たくさん笑って、たくさん写真を残してくださいね。</p></section>`;
+ }else if(n){const dl=destLabel(n);
+  cd=`<a class="card orn cd" href="#countdown"><p class="kicker">NEXT MAGIC</p>
+  <div class="big"><b>${st.days}</b><span>DAYS</span></div><p class="mute small" style="margin:0">次のディズニーまで あと${st.days}日</p>
+  <p class="dest">${esc(dl[0])}<small>${esc(dl[1])}${n.title?'｜'+esc(n.title):''}</small></p>
+  <p class="dates num">${jd(n.start)}${tripEnd(n)!==n.start?' — '+jd(tripEnd(n)):''}</p><p class="hint">${nearMsg(st.days)}</p></a>`;
+ }else{
+  cd=`<section class="card orn cd"><p class="kicker">NEXT MAGIC</p><h2 class="jt">次の魔法の日を、描きましょう。</h2>
+  <p class="mute small" style="margin:0 auto 16px;max-width:28em">日程が決まっていなくても大丈夫。${undecided?`計画中の旅が${undecided}件あります。`:'行きたい気持ちを、まずはここに。'}</p>
+  <a class="btn solid" href="#countdown">${icon('cal')}旅行日を設定する</a></section>`;
+ }
+ const C=2*Math.PI*42,off=C*(1-p.pct/100);
+ const sv=`<a class="card sv" href="#savings"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${off}"/></svg><div><b>${Math.floor(p.pct)}<span style="font-size:16px">%</span></b><small>GOAL</small></div></div>
+ <div><p class="kicker">SAVINGS</p><div class="amt num">${yen(p.tot)}</div>
+ ${p.g?`<dl><dt>目標</dt><dd class="num">${yen(p.g)}</dd><dt>あと</dt><dd class="num">${yen(p.rem)}</dd>${p.perMonth&&p.rem?`<dt>月あたり</dt><dd class="num">約${yen(Math.ceil(p.perMonth))}</dd>`:''}</dl>`:`<p class="mute small" style="margin:6px 0 0">目標額を設定すると、達成率がここに輝きます。</p>`}</div></a>`;
+ const menu=MENU.map(([v,ic,en,jp,step])=>step?`<button class="soon" data-act="soon" data-step="${step}" data-name="${jp}">${icon(ic)}<span class="en">${en}</span><span class="jp">${jp}</span></button>`:`<a href="#${v}">${icon(ic)}<span class="en">${en}</span><span class="jp">${jp}</span></a>`).join('');
+ const favs=S.favs.map(id=>`<div class="ph" data-photo="${esc(id)}"><button data-act="fav-del" data-id="${esc(id)}" aria-label="写真を外す">${icon('close')}</button></div>`).join('');
+ return `<div class="top"><div class="mark"><svg><use href="#logo"/></svg><div><b>MAGIC NOIR</b><i>Beyond the Magic</i></div></div><div class="greet">${name?esc(name)+'さん<br>':''}${greet()}</div></div>
+ <div class="scene">${SCENE}</div>
+ <div class="tag"><b>Beyond the Magic</b><span>魔法は、日常の中にも。</span></div>
+ <div class="grid2" style="margin-top:18px">${cd}<div style="display:grid;gap:16px">${sv}
+ <section class="card spell">${icon('moon')}<div><p class="kicker">TODAY'S SPELL</p><p>${spell()}</p></div></section></div></div>
+ <div class="sec"><h2>MENU<small>メニュー</small></h2></div><div class="menu">${menu}</div>
+ <div class="sec"><h2>FAVORITE MEMORIES<small>お気に入りの思い出写真</small></h2></div>
+ <div class="rail">${favs}<label class="addph">${icon('image')}<span>${S.favs.length?'写真を追加':'思い出の写真を<br>飾りましょう'}</span><input type="file" accept="image/*" multiple data-file="fav"></label></div>`;
+}
+
+function vCountdown(){
+ const n=nextTrip(),st=tripStatus(n),t=today();
+ let hero;
+ if(n&&st.mode==='today'){hero=`<section class="card orn cd magic"><p class="kicker">TODAY IS THE DAY</p><h2 class="jt">魔法の一日が、はじまりました。</h2><p class="dest">${esc(destLabel(n)[0])}<small>${esc(destLabel(n)[1])}</small></p>${st.len>1?`<p class="dates">${st.len}日間の旅の ${st.day}日目</p>`:''}</section>`}
+ else if(n){hero=`<section class="card orn cd"><p class="kicker">NEXT MAGIC</p><div class="big"><b>${st.days}</b><span>DAYS</span></div>
+  <p class="dest">${esc(destLabel(n)[0])}<small>${esc(destLabel(n)[1])}${n.title?'｜'+esc(n.title):''}</small></p><p class="dates num">${jd(n.start)}${tripEnd(n)!==n.start?' — '+jd(tripEnd(n)):''}</p>
+  <div class="clock" id="clock"></div><p class="mute small" style="margin:4px 0 0">出発日の 0:00 まで</p></section>`}
+ else hero=`<section class="card orn cd"><p class="kicker">NEXT MAGIC</p><h2 class="jt">まだ日程は白紙。<br>だから、どこへでも行ける。</h2><p class="mute small">旅行日が決まったら登録しましょう。「日程未定」のまま計画だけ残すこともできます。</p><button class="btn solid" data-act="add-trip">${icon('plus')}旅行を登録する</button></section>`;
+ const row=(tr,past)=>{const dl=destLabel(tr);let b;
+  if(tr.undecided||!tr.start)b=`<b style="font-size:20px">TBD</b><small>未定</small>`;
+  else{const s=tripStatus(tr);b=past?`<b style="font-size:20px">${pd(tr.start).getFullYear()}</b><small>DONE</small>`:s.mode==='today'?`<b>${icon('spark')}</b><small>TODAY</small>`:`<b>${s.days}</b><small>DAYS</small>`}
+  return `<article class="card trip ${past?'past':''}"><div class="badge">${b}</div><div><h3>${esc(tr.title||dl[1])}</h3><p>${esc(dl[1])}${tr.dest==='overseas'&&tr.overseas?'':''}</p><p class="num">${tr.undecided||!tr.start?'日程未定':jd(tr.start)+(tripEnd(tr)!==tr.start?' — '+jd(tripEnd(tr)):'')}</p>${tr.memo?`<p>${esc(tr.memo)}</p>`:''}</div>
+  <div class="acts"><button class="btn" data-act="edit-trip" data-id="${tr.id}" aria-label="編集">${icon('edit')}</button><button class="btn" data-act="del-trip" data-id="${tr.id}" aria-label="削除">${icon('trash')}</button></div></article>`};
+ const up=S.trips.filter(x=>x.undecided||!x.start||tripEnd(x)>=t).sort((a,b)=>(a.undecided||!a.start?'9':a.start).localeCompare(b.undecided||!b.start?'9':b.start));
+ const past=S.trips.filter(x=>!x.undecided&&x.start&&tripEnd(x)<t).sort((a,b)=>b.start.localeCompare(a.start));
+ return `<header class="ptitle"><h1>COUNTDOWN</h1><p>カウントダウン｜次のディズニーまでの日数</p></header>${hero}
+ <div class="sec"><h2>TRIPS<small>登録した旅行</small></h2><button class="btn" data-act="add-trip">${icon('plus')}追加</button></div>
+ <div class="list">${up.map(x=>row(x,false)).join('')||`<div class="card empty">${icon('cal')}<div>まだ旅行は登録されていません</div></div>`}</div>
+ ${past.length?`<div class="sec"><h2>PAST<small>過去の旅行</small></h2></div><div class="list">${past.map(x=>row(x,true)).join('')}</div>`:''}`;
+}
+
+function vSavings(){
+ const p=plan(),M=S.savings.members;
+ const stats=[];
+ stats.push(['目標金額',p.g?yen(p.g):'未設定'],['残り必要金額',p.g?yen(p.rem):'—']);
+ if(p.g&&p.td){if(p.days>0){stats.push(['毎月の目安',p.rem?'約'+yen(Math.ceil(p.perMonth)):'達成！'],['毎日の目安',p.rem?'約'+yen(Math.ceil(p.perDay)):'達成！'])}else stats.push(['目標日',p.days===0?'今日':'過ぎています'],['',''])}
+ const goalNote=p.td?`目標日：${jd(p.td)}${S.savings.goalMode==='custom'?'':'（次の旅行日）'}${p.days>0?`｜あと${p.days}日`:''}`:'目標日：次の旅行日を登録するか、日付を指定すると月額・日額を計算します';
+ const mem=M.map(m=>{const mt=memberTotal(m.id),u=Math.max(1,+m.unit||500),filled=Math.max(0,Math.floor(mt/u)),sheet=Math.floor(filled/50),inS=filled%50;
+  let boxes='';for(let i=0;i<50;i++){const f=i<inS;boxes+=`<button class="${f?'f':i===inS?'nx':''}" ${f?'aria-label="貯金済み" tabindex="-1"':`data-act="masu" data-id="${m.id}" aria-label="${yen(u)}を貯金"`}></button>`}
+  return `<article class="card mem"><div class="mhead"><div class="av">${icon(MICONS.includes(m.icon)?m.icon:'star')}</div><div><h3>${esc(m.name)}</h3><p>1マス ${yen(u)}</p></div><div class="mt num">${yen(mt)}</div></div>
+  <div class="masu">${boxes}</div><div class="mfoot"><span>${sheet?`完成シート ${sheet}枚｜`:''}シート${sheet+1}：${inS}/50マス</span><span class="row" style="gap:4px"><button class="btn ghost" data-act="undo-masu" data-id="${m.id}" style="min-height:36px;padding:0 10px">${icon('undo')}ひとつ戻す</button><button class="btn ghost" data-act="edit-member" data-id="${m.id}" style="min-height:36px;padding:0 10px">${icon('edit')}編集</button></span></div></article>`}).join('');
+ const ents=[...S.savings.entries].sort((a,b)=>(b.date+b.createdAt).localeCompare(a.date+a.createdAt));
+ const groups={};ents.forEach(e=>{const k=e.date.slice(0,7);(groups[k]=groups[k]||[]).push(e)});
+ const hist=Object.entries(groups).map(([k,list])=>`<h4><span>${k.slice(0,4)}年${+k.slice(5)}月</span><span class="num">${yen(sum(list))}</span></h4>`+list.map(e=>{const m=member(e.memberId);const neg=e.amount<0;
+  return `<div class="hrow"><div class="av">${icon(m&&MICONS.includes(m.icon)?m.icon:'user')}</div><div><p>${esc(m?m.name:'（削除済み）')}${e.note?`｜${esc(e.note)}`:''}</p><small class="num">${jd(e.date)}</small></div><div class="num ${neg?'neg':''}">${neg?'':'+'}${yen(e.amount)}</div>
+  <div class="acts"><button class="btn" data-act="edit-entry" data-id="${e.id}" aria-label="修正">${icon('edit')}</button><button class="btn" data-act="del-entry" data-id="${e.id}" aria-label="削除">${icon('trash')}</button></div></div>`}).join('')).join('');
+ return `<header class="ptitle"><h1>SAVINGS</h1><p>ディズニー貯金｜家族みんなの魔法の貯金箱</p></header>
+ <section class="card orn total"><p class="kicker">FAMILY TOTAL｜家族の合計</p><b class="huge num">${yen(p.tot)}</b>
+ <div class="bar"><i style="width:0" data-w="${p.pct}"></i></div><div class="mfoot"><span>達成率 <b class="num" style="color:var(--champ);font-size:18px">${p.pct.toFixed(1)}%</b></span><span>${esc(goalNote)}</span></div>
+ <div class="stats">${stats.filter(s=>s[0]).map(([a,b])=>`<div><span>${a}</span><b class="num">${b}</b></div>`).join('')}</div>
+ <div class="row" style="margin-top:16px"><button class="btn solid" data-act="add-entry">${icon('plus')}貯金を記録</button><button class="btn" data-act="goal">${icon('star')}目標を設定</button></div></section>
+ <div class="sec"><h2>FAMILY<small>マスをタップして貯金を記録</small></h2><button class="btn" data-act="add-member">${icon('plus')}メンバー</button></div>
+ <div class="grid2">${mem||`<div class="card empty">${icon('user')}<div>メンバーを追加しましょう</div></div>`}</div>
+ <div class="sec"><h2>HISTORY<small>貯金履歴</small></h2></div>
+ <section class="card hist">${hist||`<div class="empty">${icon('coins')}<div>まだ記録はありません。最初のコインを入れてみましょう。</div></div>`}</section>`;
+}
+
+function vOptions(){
+ const th=[['noir','Classic Noir','夜のお城','#080F29','#15203C'],['starlight','Starlight Blue','星明かりの青','#0A1640','#182a58']];
+ return `<header class="ptitle"><h1>SETTINGS</h1><p>設定｜アプリを自分らしく</p></header><div class="set">
+ <section class="card"><h3>PROFILE<small>プロフィール</small></h3><p>ホーム画面のごあいさつに使われます。</p><label class="fl"><span>お名前（ニックネーム）</span><input class="inp" id="pname" maxlength="20" value="${esc(S.profile.name)}" placeholder="例：みさき"></label></section>
+ <section class="card"><h3>FAMILY<small>家族メンバー</small></h3><p>貯金を管理するメンバーです。名前・アイコン・1マスの金額を自由に設定できます。</p>
+ <div class="mlist">${S.savings.members.map(m=>`<div><span class="av">${icon(MICONS.includes(m.icon)?m.icon:'star')}</span><span>${esc(m.name)}<br><small class="mute">1マス ${yen(m.unit)}</small></span><button class="btn icon ghost" data-act="edit-member" data-id="${m.id}" aria-label="編集">${icon('edit')}</button></div>`).join('')}</div>
+ <button class="btn" data-act="add-member">${icon('plus')}メンバーを追加</button></section>
+ <section class="card"><h3>BACKGROUND<small>背景写真</small></h3><p>お気に入りの写真を背景にできます。星空と重ねて、やわらかく表示されます。</p>
+ <div class="bgprev" ${S.prefs.bg?`data-photo="${esc(S.prefs.bg)}"`:''}>${S.prefs.bg?'':'星空（標準）'}</div>
+ <div class="row"><label class="btn filebtn">${icon('image')}写真を選ぶ<input type="file" accept="image/*" data-file="bg"></label>${S.prefs.bg?`<button class="btn ghost" data-act="bg-reset">${icon('reset')}標準に戻す</button>`:''}</div></section>
+ <section class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h3>ANIMATION<small>アニメーション</small></h3><p style="margin:0">星の瞬き・起動演出・金色の光など</p></div><label class="sw"><input type="checkbox" id="anim" ${S.prefs.anim?'checked':''} aria-label="アニメーション"><span></span></label></div>${reduce.matches?'<p class="small" style="margin:10px 0 0">端末の「視差効果を減らす」がオンのため、動きは控えめになっています。</p>':''}</section>
+ <section class="card"><h3>THEME<small>テーマ</small></h3><p>季節限定テーマは今後のアップデートで追加予定です。</p><div class="themes">
+ ${th.map(([k,en,jp,a,b])=>`<label><input type="radio" name="theme" value="${k}" ${S.prefs.theme===k?'checked':''}><i style="background:linear-gradient(135deg,${a},${b});box-shadow:inset 0 0 0 1px rgba(216,188,128,.4)"></i><span>${en}</span><small>${jp}</small></label>`).join('')}
+ <label class="off"><i style="background:linear-gradient(135deg,#0f2a22,#5a1b22)"></i><span>Holiday Night</span><small>クリスマス｜準備中</small></label>
+ <label class="off"><i style="background:linear-gradient(135deg,#1a0f2e,#5b3412)"></i><span>Haunted Moon</span><small>ハロウィン｜準備中</small></label></div></section>
+ <section class="card"><h3>BACKUP<small>バックアップ</small></h3><p>旅行・貯金・設定・写真をまとめて1つのファイル（JSON形式）に保存します。機種変更やもしもの時のために、ときどき保存しておくと安心です。</p>
+ <div class="row"><button class="btn solid" data-act="backup">${icon('down')}バックアップを保存</button></div></section>
+ <section class="card"><h3>RESTORE<small>データ復元</small></h3><p>保存したバックアップファイルを選ぶと、その時点のデータに戻ります。今のデータは置き換わります。</p>
+ <div class="row"><label class="btn filebtn">${icon('up')}ファイルから復元<input type="file" accept=".json,application/json,text/plain" data-file="restore"></label><button class="btn ghost" data-act="restore-text">${icon('copy')}テキストを貼り付けて復元</button></div></section>
+ <section class="card"><h3>INSTALL<small>ホーム画面に追加</small></h3><p>iPhone：Safariでこのアプリのページを開き、共有ボタン →「ホーム画面に追加」。Windows：Edge/Chromeのアドレスバー右の「アプリをインストール」。<br>アプリとして単独で使うための公開設定は、確認後のステップでご案内します。</p></section>
+ <section class="card"><h3>DATA<small>保存場所</small></h3><p>${Store.ok?'データはこの端末のブラウザ内に保存されています。別の端末とは自動では共有されません（将来クラウド同期に対応予定）。':'この環境ではデータを保存できないようです。閉じる前に必ずバックアップを保存してください。'}</p>
+ <button class="btn danger" data-act="reset">${icon('reset')}データを初期化</button></section>
+ <div class="ver"><svg><use href="#logo"/></svg><b>MAGIC NOIR</b>Version ${VERSION}（STEP 1）<br>Beyond the Magic — 魔法は、日常の中にも。</div></div>`;
+}
+
+const VIEWS={home:vHome,countdown:vCountdown,savings:vSavings,options:vOptions};
+let cur='home',tick=0;
+function render(v,keep){
+ cur=v;const app=$('#app');app.innerHTML=VIEWS[v]();
+ $$('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(v!=='home')document.body.classList.toggle('magicday',tripStatus(nextTrip())?.mode==='today');
+ if(!keep){app.classList.remove('fade');void app.offsetWidth;if(animOn())app.classList.add('fade');scrollTo(0,0)}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{$$('[data-off]').forEach(c=>c.style.strokeDashoffset=c.dataset.off);$$('[data-w]').forEach(b=>b.style.width=b.dataset.w+'%')}));
+ hydrate(app);startTick();
+}
+function route(){const h=location.hash.slice(1);render(VIEWS[h]?h:'home')}
+const refresh=()=>render(cur,true);
+async function hydrate(root){for(const el of $$('[data-photo]',root)){const d=await PhotoDB.get(el.dataset.photo);if(d){el.style.backgroundImage=`url("${d}")`}}}
+function startTick(){clearInterval(tick);const el=$('#clock'),n=nextTrip();if(!el||!n)return;
+ const upd=()=>{const ms=pd(n.start)-new Date();if(ms<=0){clearInterval(tick);refresh();return}const s=Math.floor(ms/1000);
+  el.innerHTML=[[Math.floor(s/86400),'DAYS'],[Math.floor(s%86400/3600),'HOURS'],[Math.floor(s%3600/60),'MIN'],[s%60,'SEC']].map(([v,e],i)=>`<div><b>${i?pad(v):v}</b><span>${e}</span></div>`).join('')};
+ upd();tick=setInterval(upd,1000)}
+
+/* ---------- 演出 ---------- */
+const Sky=(()=>{const c=$('#sky'),x=c.getContext('2d');let st=[],w=0,h=0,raf=0,on=false,shoot=null;
+ function size(){const r=Math.min(2,devicePixelRatio||1);w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);
+  st=Array.from({length:Math.min(320,Math.round(w*h/5000))},()=>({x:Math.random()*w,y:Math.random()*h*(Math.random()<.7?.65:1),r:Math.random()*1.1+.25,p:Math.random()*6.28,s:.4+Math.random()*1.3,g:Math.random()<.2}));draw(0)}
+ function draw(t){x.clearRect(0,0,w,h);for(const s of st){x.globalAlpha=on?.3+.7*(.5+.5*Math.sin(s.p+t*.0012*s.s)):.7;x.fillStyle=s.g?'#F4DEAA':'#E8ECFF';x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()}
+  if(on){if(!shoot&&Math.random()<.0012)shoot={x:w*(.3+Math.random()*.7),y:h*Math.random()*.35,k:0};
+   if(shoot){const k=++shoot.k,sx=shoot.x-k*7,sy=shoot.y+k*3.2,g=x.createLinearGradient(sx,sy,sx+80,sy-36);g.addColorStop(0,'rgba(255,244,214,.95)');g.addColorStop(1,'rgba(244,222,170,0)');x.globalAlpha=Math.max(0,1-k/50);x.strokeStyle=g;x.lineWidth=1.3;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+80,sy-36);x.stroke();if(k>50)shoot=null}}
+  x.globalAlpha=1}
+ function loop(t){draw(t);raf=requestAnimationFrame(loop)}
+ function set(a){on=a;cancelAnimationFrame(raf);if(a)raf=requestAnimationFrame(loop);else draw(0)}
+ addEventListener('resize',size);size();return{set,get on(){return on}}})();
+document.addEventListener('visibilitychange',()=>Sky.set(!document.hidden&&animOn()));
+
+function burst(x,y,n=22){if(!animOn())return;for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*6.283,d=36+Math.random()*90,z=4+Math.random()*7;p.className='pt';p.style.cssText=`left:${x}px;top:${y}px;width:${z}px;height:${z}px`;document.body.appendChild(p);
+ const an=p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d-40}px)) scale(.15) rotate(${Math.random()*300}deg)`,opacity:0}],{duration:900+Math.random()*800,easing:'cubic-bezier(.2,.7,.3,1)'});an.onfinish=()=>p.remove()}}
+function celebrate(title,text){const c=$('#cele');$('#celeT').textContent=title;$('#celeP').textContent=text;c.hidden=false;
+ if(animOn()){let k=0;const iv=setInterval(()=>{burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.2+Math.random()*.5),28);if(++k>8)clearInterval(iv)},260)}}
+$('#cele').addEventListener('click',()=>{$('#cele').hidden=true});
+function checkGoal(){const p=plan();if(p.g>0&&p.tot>=p.g&&S.meta.celebrated!==p.g){S.meta.celebrated=p.g;save();setTimeout(()=>celebrate('Wish Granted','おめでとうございます。ディズニー貯金の目標を達成しました！'),400)}else if(p.tot<p.g&&S.meta.celebrated===p.g){S.meta.celebrated=0;save()}}
+
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* ---------- モーダル ---------- */
+function openModal(html,onSubmit){const m=$('#modal'),sh=$('#sheet');sh.innerHTML=html;m.hidden=false;requestAnimationFrame(()=>m.classList.add('show'));
+ const f=$('form',sh);if(f)f.onsubmit=e=>{e.preventDefault();if(onSubmit&&onSubmit(new FormData(f),f)!==false)closeModal()};
+ const first=$('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,textarea',sh);if(first&&matchMedia('(min-width:900px)').matches)first.focus()}
+function closeModal(){const m=$('#modal');m.classList.remove('show');setTimeout(()=>{m.hidden=true;$('#sheet').innerHTML=''},260)}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+const foot=(ok='保存する')=>`<div class="mact"><button type="button" class="btn ghost" data-close>キャンセル</button><button class="btn solid">${ok}</button></div>`;
+function confirmBox(title,text,ok,fn,danger){openModal(`<form><h2>${title}</h2><p class="sub">${text}</p><div class="mact"><button type="button" class="btn ghost" data-close>やめる</button><button class="btn ${danger?'danger':'solid'}">${ok}</button></div></form>`,()=>{fn()})}
+
+function tripForm(tr){const t=tr||{dest:'land'};
+ openModal(`<form><h2>${tr?'EDIT TRIP':'NEW TRIP'}</h2><p class="sub">${tr?'旅行を編集':'旅行を登録'}</p>
+ <label class="fl"><span>旅のタイトル（任意）</span><input class="inp" name="title" maxlength="40" value="${esc(t.title||'')}" placeholder="例：冬のディズニー旅"></label>
+ <div class="fl"><span>行き先</span><div class="chips">${Object.entries(DEST).map(([k,v])=>`<label><input type="radio" name="dest" value="${k}" ${t.dest===k?'checked':''}><span>${v[1]}</span></label>`).join('')}</div></div>
+ <label class="fl" id="ovw" ${t.dest==='overseas'?'':'hidden'}><span>海外パーク名</span><input class="inp" name="overseas" maxlength="40" value="${esc(t.overseas||'')}" placeholder="例：カリフォルニア"></label>
+ <label class="check"><input type="checkbox" name="undecided" ${t.undecided?'checked':''}>日程はまだ決まっていない</label>
+ <div class="two" id="dts" ${t.undecided?'hidden':''}><label class="fl"><span>出発日</span><input class="inp" type="date" name="start" value="${esc(t.start||'')}"></label><label class="fl"><span>最終日（任意）</span><input class="inp" type="date" name="end" value="${esc(t.end||'')}"></label></div>
+ <label class="fl"><span>メモ（任意）</span><input class="inp" name="memo" maxlength="80" value="${esc(t.memo||'')}"></label>${foot()}</form>`,(fd)=>{
+  const o={id:tr?tr.id:uid(),title:fd.get('title').trim(),dest:fd.get('dest')||'land',overseas:fd.get('overseas').trim(),undecided:!!fd.get('undecided'),start:fd.get('start')||'',end:fd.get('end')||'',memo:fd.get('memo').trim()};
+  if(!o.undecided&&!o.start){toast('出発日を入れるか「日程未定」にチェックしてください');return false}
+  if(o.end&&o.start&&o.end<o.start){toast('最終日は出発日より後にしてください');return false}
+  if(tr)Object.assign(tr,o);else S.trips.push(o);save();refresh();toast(tr?'旅行を更新しました':'旅行を登録しました');
+  if(!tr&&o.start&&o.start>=today())burst(innerWidth/2,innerHeight/2,26)});
+ const sh=$('#sheet');sh.addEventListener('change',e=>{if(e.target.name==='dest')$('#ovw').hidden=e.target.value!=='overseas';if(e.target.name==='undecided')$('#dts').hidden=e.target.checked})}
+
+function entryForm(en){const e=en||{memberId:S.savings.members[0]?.id,amount:'',date:today(),note:''};
+ if(!S.savings.members.length){toast('先にメンバーを追加してください');return}
+ const neg=en&&en.amount<0;
+ openModal(`<form><h2>${en?'EDIT':'ADD SAVINGS'}</h2><p class="sub">${en?'貯金記録を修正':'貯金を記録'}</p>
+ <div class="fl"><span>メンバー</span><div class="chips">${S.savings.members.map(m=>`<label><input type="radio" name="m" value="${m.id}" ${e.memberId===m.id?'checked':''}><span>${icon(MICONS.includes(m.icon)?m.icon:'star')}${esc(m.name)}</span></label>`).join('')}</div></div>
+ <div class="fl"><span>種類</span><div class="chips"><label><input type="radio" name="k" value="in" ${neg?'':'checked'}><span>入金</span></label><label><input type="radio" name="k" value="out" ${neg?'checked':''}><span>引き出し</span></label></div></div>
+ <div class="two"><label class="fl"><span>金額（円）</span><input class="inp" name="amount" type="number" inputmode="numeric" min="1" step="1" required value="${en?Math.abs(en.amount):''}" placeholder="500"></label><label class="fl"><span>日付</span><input class="inp" type="date" name="date" required value="${esc(e.date)}"></label></div>
+ <label class="fl"><span>メモ（任意）</span><input class="inp" name="note" maxlength="40" value="${esc(e.note||'')}" placeholder="例：お給料日"></label>${foot(en?'保存する':'貯金する')}</form>`,(fd)=>{
+  const a=Math.round(+fd.get('amount'));if(!a||a<=0){toast('金額を入力してください');return false}
+  const o={memberId:fd.get('m')||e.memberId,amount:fd.get('k')==='out'?-a:a,date:fd.get('date')||today(),note:fd.get('note').trim()};
+  if(en)Object.assign(en,o);else S.savings.entries.push({id:uid(),createdAt:new Date().toISOString(),...o});
+  save();refresh();toast(en?'記録を修正しました':o.amount>0?`${yen(o.amount)} を貯金しました`:'引き出しを記録しました');if(!en&&o.amount>0)burst(innerWidth/2,innerHeight*.55,30);checkGoal()})}
+
+function goalForm(){const g=S.savings;
+ openModal(`<form><h2>GOAL</h2><p class="sub">貯金の目標を設定</p><label class="fl"><span>目標金額（円）</span><input class="inp" name="goal" type="number" inputmode="numeric" min="0" step="1000" value="${g.goal||''}" placeholder="300000"></label>
+ <div class="fl"><span>いつまでに</span><div class="chips"><label><input type="radio" name="mode" value="trip" ${g.goalMode!=='custom'?'checked':''}><span>次の旅行日まで</span></label><label><input type="radio" name="mode" value="custom" ${g.goalMode==='custom'?'checked':''}><span>日付を指定</span></label></div></div>
+ <label class="fl" id="gdw" ${g.goalMode==='custom'?'':'hidden'}><span>目標日</span><input class="inp" type="date" name="gdate" value="${esc(g.goalDate||'')}"></label>${foot()}</form>`,fd=>{
+  g.goal=Math.max(0,Math.round(+fd.get('goal')||0));g.goalMode=fd.get('mode');g.goalDate=fd.get('gdate')||'';
+  if(g.goalMode==='custom'&&!g.goalDate){toast('目標日を選んでください');return false}save();refresh();toast('目標を設定しました');checkGoal()});
+ $('#sheet').addEventListener('change',e=>{if(e.target.name==='mode')$('#gdw').hidden=e.target.value!=='custom'})}
+
+function memberForm(m){const o=m||{name:'',icon:'star',unit:500};
+ openModal(`<form><h2>${m?'EDIT MEMBER':'NEW MEMBER'}</h2><p class="sub">家族メンバー${m?'を編集':'を追加'}</p>
+ <label class="fl"><span>名前</span><input class="inp" name="name" maxlength="16" required value="${esc(o.name)}" placeholder="例：パパ、ゆうき"></label>
+ <div class="fl"><span>アイコン</span><div class="chips icons">${MICONS.map(k=>`<label><input type="radio" name="icon" value="${k}" ${o.icon===k?'checked':''} aria-label="${k}"><span>${icon(k)}</span></label>`).join('')}</div></div>
+ <div class="fl"><span>1マスの金額（円）</span><div class="chips" style="margin-bottom:8px">${[100,500,1000].map(v=>`<label><input type="radio" name="preset" value="${v}" ${+o.unit===v?'checked':''}><span>${yen(v)}</span></label>`).join('')}</div><input class="inp" name="unit" type="number" inputmode="numeric" min="1" step="1" required value="${o.unit}"></div>
+ ${m?`<button type="button" class="btn danger" data-act="del-member" data-id="${m.id}" style="margin-bottom:6px">${icon('trash')}このメンバーを削除</button>`:''}${foot()}</form>`,fd=>{
+  const v={name:fd.get('name').trim()||'メンバー',icon:fd.get('icon')||'star',unit:Math.max(1,Math.round(+fd.get('unit')||500))};
+  if(m)Object.assign(m,v);else S.savings.members.push({id:uid(),...v});save();refresh();toast(m?'メンバーを更新しました':'メンバーを追加しました')});
+ $('#sheet').addEventListener('change',e=>{if(e.target.name==='preset')$('#sheet [name=unit]').value=e.target.value})}
+
+/* ---------- 写真 ---------- */
+function readImage(file,max=1600){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.85))};
+ img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('image'))};img.src=url})}
+async function addPhotos(files){let ok=0,persist=true;for(const f of files){if(S.favs.length>=30){toast('お気に入り写真は30枚までです');break}try{const d=await readImage(f),id='p_'+uid();if(!(await PhotoDB.put(id,d)))persist=false;S.favs.push(id);ok++}catch(e){}}
+ save();refresh();if(ok)toast(persist?`写真を${ok}枚飾りました`:'写真を表示しました（この環境では写真を保存できません）');else toast('写真を読み込めませんでした')}
+async function applyBg(){const el=$('#bgphoto');if(S.prefs.bg){const d=await PhotoDB.get(S.prefs.bg);if(d){el.style.backgroundImage=`url("${d}")`;el.classList.add('on');return}}el.classList.remove('on');el.style.backgroundImage=''}
+function applyPrefs(){document.documentElement.dataset.mtheme=S.prefs.theme;document.body.classList.toggle('noanim',!S.prefs.anim);Sky.set(animOn()&&!document.hidden);applyBg()}
+
+/* ---------- バックアップ ---------- */
+let DL=null;
+if(window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}
+async function buildBackup(){const ids=[...new Set([...S.favs,S.prefs.bg].filter(Boolean))],photos={};for(const id of ids){const d=await PhotoDB.get(id);if(d)photos[id]=d}
+ return JSON.stringify({app:'MAGIC NOIR',format:1,version:VERSION,exportedAt:new Date().toISOString(),data:S,photos})}
+async function doBackup(){const json=await buildBackup(),fn=`magic-noir-backup-${today()}.json`;
+ if(DL){try{await DL.save({filename:fn,data:json});toast('バックアップを保存しました');return}catch(e){if(e&&e.code==='declined'){toast('保存をキャンセルしました');return}}}
+ if(window.self===window.top){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('バックアップを保存しました');return}catch(e){}}
+ openModal(`<form><h2>BACKUP</h2><p class="sub">この画面ではファイルを直接保存できないため、下の文字をまるごとコピーして、メモアプリなどに貼り付けて保存してください。復元するときは「テキストを貼り付けて復元」を使います。</p><textarea class="inp" readonly id="bkt"></textarea><div class="mact"><button type="button" class="btn ghost" data-close>閉じる</button><button type="button" class="btn solid" id="cpy">${icon('copy')}コピーする</button></div></form>`);
+ $('#bkt').value=json;$('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(json);toast('コピーしました')}catch(e){$('#bkt').select();toast('文字を長押ししてコピーしてください')}}}
+function restoreFrom(text){let o;try{o=JSON.parse(text)}catch(e){toast('ファイルの形式が正しくありません');return}
+ if(!o||o.app!=='MAGIC NOIR'||!o.data){toast('MAGIC NOIRのバックアップではないようです');return}
+ const when=o.exportedAt?new Date(o.exportedAt).toLocaleString('ja-JP'):'不明';
+ confirmBox('RESTORE',`${esc(when)} のバックアップに戻します。今のデータはすべて置き換わります。よろしいですか？`,'復元する',async()=>{
+  S=migrate(o.data);await PhotoDB.clear();for(const [id,d] of Object.entries(o.photos||{}))if(typeof d==='string'&&d.startsWith('data:image/'))await PhotoDB.put(id,d);
+  save();applyPrefs();route();toast('データを復元しました')})}
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ const trip=()=>S.trips.find(t=>t.id===id),ent=()=>S.savings.entries.find(x=>x.id===id);
+ switch(a){
+ case'soon':toast(`${b.dataset.name}は STEP ${b.dataset.step} で追加予定です`);break;
+ case'add-trip':tripForm();break;
+ case'edit-trip':if(trip())tripForm(trip());break;
+ case'del-trip':confirmBox('DELETE','この旅行を削除しますか？','削除する',()=>{S.trips=S.trips.filter(t=>t.id!==id);save();refresh();toast('削除しました')},1);break;
+ case'add-entry':entryForm();break;
+ case'edit-entry':if(ent())entryForm(ent());break;
+ case'del-entry':confirmBox('DELETE','この貯金記録を削除しますか？','削除する',()=>{S.savings.entries=S.savings.entries.filter(x=>x.id!==id);save();refresh();checkGoal();toast('削除しました')},1);break;
+ case'goal':goalForm();break;
+ case'add-member':memberForm();break;
+ case'edit-member':if(member(id))memberForm(member(id));break;
+ case'del-member':{const m=member(id),n=S.savings.entries.filter(x=>x.memberId===id).length;
+  confirmBox('DELETE',`「${esc(m.name)}」を削除しますか？${n?`このメンバーの貯金記録 ${n}件も削除されます。`:''}`,'削除する',()=>{S.savings.members=S.savings.members.filter(x=>x.id!==id);S.savings.entries=S.savings.entries.filter(x=>x.memberId!==id);save();refresh();checkGoal();toast('削除しました')},1);break}
+ case'masu':{const m=member(id);if(!m)break;const r=b.getBoundingClientRect();
+  S.savings.entries.push({id:uid(),createdAt:new Date().toISOString(),memberId:id,amount:Math.max(1,+m.unit||500),date:today(),note:'貯金マス',src:'masu'});save();
+  burst(r.left+r.width/2,r.top+r.height/2,18);toast(`${esc(m.name)}：${yen(m.unit)} 貯金しました`);refresh();checkGoal();break}
+ case'undo-masu':{const list=S.savings.entries.filter(x=>x.memberId===id&&x.src==='masu').sort((x,y)=>y.createdAt.localeCompare(x.createdAt));
+  if(!list.length){toast('戻せるマスの記録がありません');break}S.savings.entries=S.savings.entries.filter(x=>x!==list[0]);save();refresh();checkGoal();toast('ひとつ戻しました');break}
+ case'fav-del':confirmBox('REMOVE','この写真をお気に入りから外しますか？','外す',async()=>{S.favs=S.favs.filter(x=>x!==id);await PhotoDB.del(id);save();refresh()},1);break;
+ case'bg-reset':{const old=S.prefs.bg;S.prefs.bg=null;save();if(old)PhotoDB.del(old);applyBg();refresh();toast('背景を星空に戻しました');break}
+ case'backup':doBackup();break;
+ case'restore-text':openModal(`<form><h2>RESTORE</h2><p class="sub">バックアップの文字をまるごと貼り付けてください。</p><textarea class="inp" name="t" required placeholder='{"app":"MAGIC NOIR", ...'></textarea>${foot('次へ')}</form>`,fd=>{const t=fd.get('t');setTimeout(()=>restoreFrom(t),300)});break;
+ case'reset':openModal(`<form><h2>RESET</h2><p class="sub">旅行・貯金・写真・設定がすべて消え、元に戻せません。必要ならバックアップを先に保存してください。<br>続けるには「しょきか」と入力してください。</p><input class="inp" name="w" autocomplete="off"><div class="mact"><button type="button" class="btn ghost" data-close>やめる</button><button class="btn danger">初期化する</button></div></form>`,async fd=>{
+  if(fd.get('w').trim()!=='しょきか'){toast('「しょきか」と入力してください');return false}S=fresh();await PhotoDB.clear();save();applyPrefs();location.hash='#home';route();toast('初期化しました')});break;
+ }});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.dataset.file==='fav'&&t.files.length)addPhotos([...t.files]);
+ else if(t.dataset.file==='bg'&&t.files[0]){try{const d=await readImage(t.files[0],2000),id='bg_'+uid(),old=S.prefs.bg;await PhotoDB.put(id,d);S.prefs.bg=id;save();if(old)PhotoDB.del(old);applyBg();refresh();toast('背景写真を変更しました')}catch(er){toast('写真を読み込めませんでした')}}
+ else if(t.dataset.file==='restore'&&t.files[0]){const txt=await t.files[0].text();t.value='';restoreFrom(txt)}
+ else if(t.id==='pname'){S.profile.name=t.value.trim();save();toast('お名前を保存しました')}
+ else if(t.id==='anim'){S.prefs.anim=t.checked;save();applyPrefs();toast(t.checked?'アニメーションをオンにしました':'アニメーションをオフにしました')}
+ else if(t.name==='theme'&&t.closest('.themes')){S.prefs.theme=t.value;save();applyPrefs();toast('テーマを変更しました')}
+});
+addEventListener('hashchange',route);
+
+/* ---------- 起動 ---------- */
+applyPrefs();route();
+if(!Store.ok)setTimeout(()=>toast('この環境では保存できません。バックアップをご利用ください'),2500);
+const sp=$('#splash');let seen=false;try{seen=sessionStorage.getItem('mn-splash')==='1';sessionStorage.setItem('mn-splash','1')}catch(e){}
+const hideSplash=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),1000)};
+if(!animOn()||seen)sp.remove();else{sp.addEventListener('click',hideSplash);setTimeout(hideSplash,2600)}
+let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();refresh()}},60000);
+}
+</script>
+</body>
+</html>

@@ -379,6 +379,25 @@ const Store={ok:true,
  save(s){try{localStorage.setItem(KEY,JSON.stringify(s));this.ok=true}catch(e){this.ok=false}}};
 let S=migrate(Store.load());
 const save=()=>Store.save(S);
+let cloud=null, busy=false;
+async function pullSavings(){
+ if(!cloud)return;
+ const {client,me}=cloud;
+ const [f,m,e]=await Promise.all([client.from('families').select('savings_goal,goal_mode,goal_date').eq('id',me.family_id).single(),client.from('members').select('id,display_name,role,icon,unit').eq('family_id',me.family_id),client.from('savings_entries').select('*').eq('family_id',me.family_id).order('created_at').limit(10000)]);
+ for(const r of [f,m,e])if(r.error)throw r.error;
+ if(e.data.length>=10000)throw Error('履歴上限');
+ S.savings={goal:f.data.savings_goal,goalMode:f.data.goal_mode,goalDate:f.data.goal_date||'',members:m.data.map(x=>({id:x.id,name:x.display_name,icon:x.icon,unit:x.unit})),entries:e.data.map(x=>({id:x.id,memberId:x.member_id,amount:x.amount,date:x.date,note:x.note,src:x.src,createdAt:x.created_at}))};
+ save();refresh();
+}
+window.mnCloudStart=async(client,me)=>{cloud={client,me};try{await pullSavings()}catch(e){cloud=null;throw e}};
+window.mnCloudStop=()=>{cloud=null;};
+async function cloudWrite(fn){if(!cloud||busy){toast('通信中、または未接続です');return false}busy=true;try{const r=await fn(cloud.client,cloud.me);if(r.error)throw r.error;await pullSavings();toast('クラウドに保存しました');checkGoal();return true}catch(e){console.error(e);toast('保存または同期を確認できません。再読み込みしてください');return false}finally{busy=false}}
+const own=id=>cloud&&cloud.me.id===id;
+const addCloud=o=>cloudWrite((c,m)=>c.from('savings_entries').insert({id:crypto.randomUUID(),family_id:m.family_id,member_id:m.id,amount:o.amount,date:o.date,note:o.note,src:o.src||'manual'}));
+const deleteCloud=id=>cloudWrite((c,m)=>c.from('savings_entries').delete().eq('id',id).eq('member_id',m.id).select().single());
+async function syncVisible(){if(cloud&&!busy&&$('#modal').hidden){busy=true;try{await pullSavings()}catch(e){console.warn(e)}finally{busy=false}}}
+window.addEventListener('focus',syncVisible);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncVisible()});setInterval(syncVisible,30000);
+
 
 const PhotoDB=(()=>{let dbp=null;const mem=new Map();
  function open(){if(dbp)return dbp;dbp=new Promise(res=>{try{const r=indexedDB.open('magicnoir-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return dbp}
@@ -537,7 +556,7 @@ function vOptions(){
  <section class="card"><h3>RESTORE<small>データ復元</small></h3><p>保存したバックアップファイルを選ぶと、その時点のデータに戻ります。今のデータは置き換わります。</p>
  <div class="row"><label class="btn filebtn">${icon('up')}ファイルから復元<input type="file" accept=".json,application/json,text/plain" data-file="restore"></label><button class="btn ghost" data-act="restore-text">${icon('copy')}テキストを貼り付けて復元</button></div></section>
  <section class="card"><h3>INSTALL<small>ホーム画面に追加</small></h3><p>iPhone：Safariでこのアプリのページを開き、共有ボタン →「ホーム画面に追加」。Windows：Edge/Chromeのアドレスバー右の「アプリをインストール」。<br>アプリとして単独で使うための公開設定は、確認後のステップでご案内します。</p></section>
- <section class="card"><h3>DATA<small>保存場所</small></h3><p>${Store.ok?'データはこの端末のブラウザ内に保存されています。別の端末とは自動では共有されません（将来クラウド同期に対応予定）。':'この環境ではデータを保存できないようです。閉じる前に必ずバックアップを保存してください。'}</p>
+ <section class="card"><h3>DATA<small>保存場所</small></h3><p>${Store.ok?'貯金・目標・貯金プロフィールはクラウド保存。旅行・写真・その他の設定はこの端末に保存されます。':'この環境ではデータを保存できないようです。閉じる前に必ずバックアップを保存してください。'}</p>
  <button class="btn danger" data-act="reset">${icon('reset')}データを初期化</button></section>
  <div class="ver"><svg><use href="#logo"/></svg><b>MAGIC NOIR</b>Version ${VERSION}（STEP 1）<br>Beyond the Magic — 魔法は、日常の中にも。</div></div>`;
 }
@@ -584,13 +603,13 @@ let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('
 
 /* ---------- モーダル ---------- */
 function openModal(html,onSubmit){const m=$('#modal'),sh=$('#sheet');sh.innerHTML=html;m.hidden=false;requestAnimationFrame(()=>m.classList.add('show'));
- const f=$('form',sh);if(f)f.onsubmit=e=>{e.preventDefault();if(onSubmit&&onSubmit(new FormData(f),f)!==false)closeModal()};
+ const f=$('form',sh);if(f)f.onsubmit=e=>{e.preventDefault();if(f.dataset.busy)return;f.dataset.busy='1';Promise.resolve().then(()=>onSubmit&&onSubmit(new FormData(f),f)).then(r=>{if(r!==false&&$('#sheet').contains(f))closeModal()}).catch(()=>toast('操作に失敗しました')).finally(()=>delete f.dataset.busy)};
  const first=$('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,textarea',sh);if(first&&matchMedia('(min-width:900px)').matches)first.focus()}
 function closeModal(){const m=$('#modal');m.classList.remove('show');setTimeout(()=>{m.hidden=true;$('#sheet').innerHTML=''},260)}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
 const foot=(ok='保存する')=>`<div class="mact"><button type="button" class="btn ghost" data-close>キャンセル</button><button class="btn solid">${ok}</button></div>`;
-function confirmBox(title,text,ok,fn,danger){openModal(`<form><h2>${title}</h2><p class="sub">${text}</p><div class="mact"><button type="button" class="btn ghost" data-close>やめる</button><button class="btn ${danger?'danger':'solid'}">${ok}</button></div></form>`,()=>{fn()})}
+function confirmBox(title,text,ok,fn,danger){openModal(`<form><h2>${title}</h2><p class="sub">${text}</p><div class="mact"><button type="button" class="btn ghost" data-close>やめる</button><button class="btn ${danger?'danger':'solid'}">${ok}</button></div></form>`,()=>fn())}
 
 function tripForm(tr){const t=tr||{dest:'land'};
  openModal(`<form><h2>${tr?'EDIT TRIP':'NEW TRIP'}</h2><p class="sub">${tr?'旅行を編集':'旅行を登録'}</p>
@@ -607,25 +626,26 @@ function tripForm(tr){const t=tr||{dest:'land'};
   if(!tr&&o.start&&o.start>=today())burst(innerWidth/2,innerHeight/2,26)});
  const sh=$('#sheet');sh.addEventListener('change',e=>{if(e.target.name==='dest')$('#ovw').hidden=e.target.value!=='overseas';if(e.target.name==='undecided')$('#dts').hidden=e.target.checked})}
 
-function entryForm(en){const e=en||{memberId:S.savings.members[0]?.id,amount:'',date:today(),note:''};
+function entryForm(en){const e=en||{memberId:cloud?.me.id,amount:'',date:today(),note:''};
  if(!S.savings.members.length){toast('先にメンバーを追加してください');return}
  const neg=en&&en.amount<0;
  openModal(`<form><h2>${en?'EDIT':'ADD SAVINGS'}</h2><p class="sub">${en?'貯金記録を修正':'貯金を記録'}</p>
- <div class="fl"><span>メンバー</span><div class="chips">${S.savings.members.map(m=>`<label><input type="radio" name="m" value="${m.id}" ${e.memberId===m.id?'checked':''}><span>${icon(MICONS.includes(m.icon)?m.icon:'star')}${esc(m.name)}</span></label>`).join('')}</div></div>
+ <div class="fl"><span>メンバー</span><div class="chips">${S.savings.members.filter(m=>own(m.id)).map(m=>`<label><input type="radio" name="m" value="${m.id}" ${e.memberId===m.id?'checked':''}><span>${icon(MICONS.includes(m.icon)?m.icon:'star')}${esc(m.name)}</span></label>`).join('')}</div></div>
  <div class="fl"><span>種類</span><div class="chips"><label><input type="radio" name="k" value="in" ${neg?'':'checked'}><span>入金</span></label><label><input type="radio" name="k" value="out" ${neg?'checked':''}><span>引き出し</span></label></div></div>
  <div class="two"><label class="fl"><span>金額（円）</span><input class="inp" name="amount" type="number" inputmode="numeric" min="1" step="1" required value="${en?Math.abs(en.amount):''}" placeholder="500"></label><label class="fl"><span>日付</span><input class="inp" type="date" name="date" required value="${esc(e.date)}"></label></div>
  <label class="fl"><span>メモ（任意）</span><input class="inp" name="note" maxlength="40" value="${esc(e.note||'')}" placeholder="例：お給料日"></label>${foot(en?'保存する':'貯金する')}</form>`,(fd)=>{
   const a=Math.round(+fd.get('amount'));if(!a||a<=0){toast('金額を入力してください');return false}
   const o={memberId:fd.get('m')||e.memberId,amount:fd.get('k')==='out'?-a:a,date:fd.get('date')||today(),note:fd.get('note').trim()};
-  if(en)Object.assign(en,o);else S.savings.entries.push({id:uid(),createdAt:new Date().toISOString(),...o});
-  save();refresh();toast(en?'記録を修正しました':o.amount>0?`${yen(o.amount)} を貯金しました`:'引き出しを記録しました');if(!en&&o.amount>0)burst(innerWidth/2,innerHeight*.55,30);checkGoal()})}
+  if(!own(o.memberId))return false;
+  return en?cloudWrite((c,m)=>c.from('savings_entries').update({amount:o.amount,date:o.date,note:o.note}).eq('id',en.id).eq('member_id',m.id).select().single()):addCloud(o)})}
 
 function goalForm(){const g=S.savings;
  openModal(`<form><h2>GOAL</h2><p class="sub">貯金の目標を設定</p><label class="fl"><span>目標金額（円）</span><input class="inp" name="goal" type="number" inputmode="numeric" min="0" step="1000" value="${g.goal||''}" placeholder="300000"></label>
  <div class="fl"><span>いつまでに</span><div class="chips"><label><input type="radio" name="mode" value="trip" ${g.goalMode!=='custom'?'checked':''}><span>次の旅行日まで</span></label><label><input type="radio" name="mode" value="custom" ${g.goalMode==='custom'?'checked':''}><span>日付を指定</span></label></div></div>
  <label class="fl" id="gdw" ${g.goalMode==='custom'?'':'hidden'}><span>目標日</span><input class="inp" type="date" name="gdate" value="${esc(g.goalDate||'')}"></label>${foot()}</form>`,fd=>{
-  g.goal=Math.max(0,Math.round(+fd.get('goal')||0));g.goalMode=fd.get('mode');g.goalDate=fd.get('gdate')||'';
-  if(g.goalMode==='custom'&&!g.goalDate){toast('目標日を選んでください');return false}save();refresh();toast('目標を設定しました');checkGoal()});
+  const goal=Math.max(0,Math.round(+fd.get('goal')||0)),mode=fd.get('mode'),date=fd.get('gdate')||null;
+  if(mode==='custom'&&!date){toast('目標日を選んでください');return false}
+  return cloudWrite((c,m)=>c.from('families').update({savings_goal:goal,goal_mode:mode,goal_date:date}).eq('id',m.family_id).select().single())});
  $('#sheet').addEventListener('change',e=>{if(e.target.name==='mode')$('#gdw').hidden=e.target.value!=='custom'})}
 
 function memberForm(m){const o=m||{name:'',icon:'star',unit:500};
@@ -633,9 +653,9 @@ function memberForm(m){const o=m||{name:'',icon:'star',unit:500};
  <label class="fl"><span>名前</span><input class="inp" name="name" maxlength="16" required value="${esc(o.name)}" placeholder="例：パパ、ゆうき"></label>
  <div class="fl"><span>アイコン</span><div class="chips icons">${MICONS.map(k=>`<label><input type="radio" name="icon" value="${k}" ${o.icon===k?'checked':''} aria-label="${k}"><span>${icon(k)}</span></label>`).join('')}</div></div>
  <div class="fl"><span>1マスの金額（円）</span><div class="chips" style="margin-bottom:8px">${[100,500,1000].map(v=>`<label><input type="radio" name="preset" value="${v}" ${+o.unit===v?'checked':''}><span>${yen(v)}</span></label>`).join('')}</div><input class="inp" name="unit" type="number" inputmode="numeric" min="1" step="1" required value="${o.unit}"></div>
- ${m?`<button type="button" class="btn danger" data-act="del-member" data-id="${m.id}" style="margin-bottom:6px">${icon('trash')}このメンバーを削除</button>`:''}${foot()}</form>`,fd=>{
+ ${false?`<button type="button" class="btn danger" data-act="del-member" data-id="${m.id}" style="margin-bottom:6px">${icon('trash')}このメンバーを削除</button>`:''}${foot()}</form>`,fd=>{
   const v={name:fd.get('name').trim()||'メンバー',icon:fd.get('icon')||'star',unit:Math.max(1,Math.round(+fd.get('unit')||500))};
-  if(m)Object.assign(m,v);else S.savings.members.push({id:uid(),...v});save();refresh();toast(m?'メンバーを更新しました':'メンバーを追加しました')});
+  return cloudWrite((c,me)=>c.from('members').update({display_name:v.name,icon:v.icon,unit:v.unit}).eq('id',me.id).select().single())});
  $('#sheet').addEventListener('change',e=>{if(e.target.name==='preset')$('#sheet [name=unit]').value=e.target.value})}
 
 /* ---------- 写真 ---------- */
@@ -661,11 +681,12 @@ function restoreFrom(text){let o;try{o=JSON.parse(text)}catch(e){toast('ファ�
  if(!o||o.app!=='MAGIC NOIR'||!o.data){toast('MAGIC NOIRのバックアップではないようです');return}
  const when=o.exportedAt?new Date(o.exportedAt).toLocaleString('ja-JP'):'不明';
  confirmBox('RESTORE',`${esc(when)} のバックアップに戻します。今のデータはすべて置き換わります。よろしいですか？`,'復元する',async()=>{
-  S=migrate(o.data);await PhotoDB.clear();for(const [id,d] of Object.entries(o.photos||{}))if(typeof d==='string'&&d.startsWith('data:image/'))await PhotoDB.put(id,d);
+  const savings=S.savings;S=migrate(o.data);if(cloud)S.savings=savings;await PhotoDB.clear();for(const [id,d] of Object.entries(o.photos||{}))if(typeof d==='string'&&d.startsWith('data:image/'))await PhotoDB.put(id,d);
   save();applyPrefs();route();toast('データを復元しました')})}
 
 /* ---------- 操作 ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(['add-entry','edit-entry','del-entry','goal','add-member','edit-member','del-member','masu','undo-masu'].includes(a)){if(!cloud||busy){toast('同期中です。少し待ってください');return}if(['masu','undo-masu','edit-member'].includes(a)&&!own(id)){toast('自分の記録のみ編集できます');return}if(['edit-entry','del-entry'].includes(a)&&!own(S.savings.entries.find(x=>x.id===id)?.memberId)){toast('自分の記録のみ編集できます');return}if(a==='goal'&&cloud.me.role!=='admin'){toast('目標は管理者が設定できます');return}}
  const trip=()=>S.trips.find(t=>t.id===id),ent=()=>S.savings.entries.find(x=>x.id===id);
  switch(a){
  case'soon':toast(`${b.dataset.name}は STEP ${b.dataset.step} で追加予定です`);break;
@@ -674,23 +695,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'del-trip':confirmBox('DELETE','この旅行を削除しますか？','削除する',()=>{S.trips=S.trips.filter(t=>t.id!==id);save();refresh();toast('削除しました')},1);break;
  case'add-entry':entryForm();break;
  case'edit-entry':if(ent())entryForm(ent());break;
- case'del-entry':confirmBox('DELETE','この貯金記録を削除しますか？','削除する',()=>{S.savings.entries=S.savings.entries.filter(x=>x.id!==id);save();refresh();checkGoal();toast('削除しました')},1);break;
+ case'del-entry':confirmBox('DELETE','この貯金記録を削除しますか？','削除する',()=>deleteCloud(id),1);break;
  case'goal':goalForm();break;
- case'add-member':memberForm();break;
+ case'add-member':toast('家族アカウントは管理者がSupabaseで登録します');break;
  case'edit-member':if(member(id))memberForm(member(id));break;
- case'del-member':{const m=member(id),n=S.savings.entries.filter(x=>x.memberId===id).length;
-  confirmBox('DELETE',`「${esc(m.name)}」を削除しますか？${n?`このメンバーの貯金記録 ${n}件も削除されます。`:''}`,'削除する',()=>{S.savings.members=S.savings.members.filter(x=>x.id!==id);S.savings.entries=S.savings.entries.filter(x=>x.memberId!==id);save();refresh();checkGoal();toast('削除しました')},1);break}
- case'masu':{const m=member(id);if(!m)break;const r=b.getBoundingClientRect();
-  S.savings.entries.push({id:uid(),createdAt:new Date().toISOString(),memberId:id,amount:Math.max(1,+m.unit||500),date:today(),note:'貯金マス',src:'masu'});save();
-  burst(r.left+r.width/2,r.top+r.height/2,18);toast(`${esc(m.name)}：${yen(m.unit)} 貯金しました`);refresh();checkGoal();break}
- case'undo-masu':{const list=S.savings.entries.filter(x=>x.memberId===id&&x.src==='masu').sort((x,y)=>y.createdAt.localeCompare(x.createdAt));
-  if(!list.length){toast('戻せるマスの記録がありません');break}S.savings.entries=S.savings.entries.filter(x=>x!==list[0]);save();refresh();checkGoal();toast('ひとつ戻しました');break}
+ case'del-member':toast('家族の削除は管理者設定で行います');break;
+ case'masu':{const m=member(id);if(m)addCloud({amount:m.unit,date:today(),note:'貯金マス',src:'masu'});break}
+ case'undo-masu':{const list=S.savings.entries.filter(x=>x.memberId===id&&x.src==='masu').sort((x,y)=>y.createdAt.localeCompare(x.createdAt));if(list.length)deleteCloud(list[0].id);else toast('戻せるマスの記録がありません');break}
  case'fav-del':confirmBox('REMOVE','この写真をお気に入りから外しますか？','外す',async()=>{S.favs=S.favs.filter(x=>x!==id);await PhotoDB.del(id);save();refresh()},1);break;
  case'bg-reset':{const old=S.prefs.bg;S.prefs.bg=null;save();if(old)PhotoDB.del(old);applyBg();refresh();toast('背景を星空に戻しました');break}
  case'backup':doBackup();break;
  case'restore-text':openModal(`<form><h2>RESTORE</h2><p class="sub">バックアップの文字をまるごと貼り付けてください。</p><textarea class="inp" name="t" required placeholder='{"app":"MAGIC NOIR", ...'></textarea>${foot('次へ')}</form>`,fd=>{const t=fd.get('t');setTimeout(()=>restoreFrom(t),300)});break;
- case'reset':openModal(`<form><h2>RESET</h2><p class="sub">旅行・貯金・写真・設定がすべて消え、元に戻せません。必要ならバックアップを先に保存してください。<br>続けるには「しょきか」と入力してください。</p><input class="inp" name="w" autocomplete="off"><div class="mact"><button type="button" class="btn ghost" data-close>やめる</button><button class="btn danger">初期化する</button></div></form>`,async fd=>{
-  if(fd.get('w').trim()!=='しょきか'){toast('「しょきか」と入力してください');return false}S=fresh();await PhotoDB.clear();save();applyPrefs();location.hash='#home';route();toast('初期化しました')});break;
+ case'reset':openModal(`<form><h2>RESET</h2><p class="sub">端末内の旅行・写真・設定が消え（クラウド貯金は残ります）、元に戻せません。必要ならバックアップを先に保存してください。<br>続けるには「しょきか」と入力してください。</p><input class="inp" name="w" autocomplete="off"><div class="mact"><button type="button" class="btn ghost" data-close>やめる</button><button class="btn danger">初期化する</button></div></form>`,async fd=>{
+  if(fd.get('w').trim()!=='しょきか'){toast('「しょきか」と入力してください');return false}const savings=S.savings;S=fresh();if(cloud)S.savings=savings;await PhotoDB.clear();save();applyPrefs();location.hash='#home';route();toast('初期化しました')});break;
  }});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.dataset.file==='fav'&&t.files.length)addPhotos([...t.files]);
@@ -717,12 +734,13 @@ if ("serviceWorker" in navigator && location.protocol === "https:") { window.add
 <script type="module">
 const gate=document.getElementById('mn-auth'), form=document.getElementById('mn-login'), status=document.getElementById('mn-status'), exit=document.getElementById('mn-exit');
 let client;
-function lock(message){document.documentElement.classList.remove('mn-authorized');gate.hidden=false;exit.hidden=true;status.textContent=message;}
+function lock(message){window.mnCloudStop?.();document.documentElement.classList.remove('mn-authorized');gate.hidden=false;exit.hidden=true;status.textContent=message;}
 async function verify(){
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){lock('メールアドレスとパスワードでログインしてください。');form.hidden=false;return;}
- const result=await client.from('members').select('id,display_name,role').eq('user_id',user.id).maybeSingle();
+ const result=await client.from('members').select('id,display_name,role,family_id').eq('user_id',user.id).maybeSingle();
  if(result.error||!result.data){await client.auth.signOut({scope:'local'});lock('家族メンバーの登録を確認できません。管理者にお問い合わせください。');form.hidden=false;return;}
+ try{await window.mnCloudStart(client,result.data)}catch(e){console.error(e);lock('貯金データに接続できません。設定と通信を確認してください。');form.hidden=false;return;}
  gate.hidden=true;exit.hidden=false;document.documentElement.classList.add('mn-authorized');form.reset();
 }
 try{

@@ -1,4 +1,4 @@
-const CACHE='magic-noir-shell-v2';
+const CACHE='magic-noir-shell-v3';
 const ROOT=new URL('./',self.location.href).href;
 const FILES=['index.html','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'].map(x=>new URL(x,ROOT).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));

@@ -33,8 +33,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
 </style>
-</head>
+<style>
+html:not(.mn-authorized) body > :not(#mn-auth):not(script):not(style){display:none!important}
+#mn-auth{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#1c2a4f,#080F29 70%)}
+#mn-auth[hidden],#mn-auth form[hidden],#mn-exit[hidden]{display:none!important}
+#mn-auth section{width:min(100%,390px);padding:30px;border:1px solid var(--line);border-radius:20px;background:#15203C;text-align:center}
+#mn-auth img{width:100px;border-radius:22px}#mn-auth h1{font:500 34px var(--serif);letter-spacing:.12em;color:var(--champ);margin:12px 0}#mn-auth label{display:block;text-align:left;margin:14px 0 4px;font-size:13px}#mn-auth input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#080F29}#mn-auth button,#mn-exit{border:1px solid var(--gold);border-radius:8px;padding:10px 16px;background:#15203C;color:var(--champ);cursor:pointer}#mn-auth button{width:100%;margin-top:16px}#mn-status{font-size:13px;overflow-wrap:anywhere}#mn-exit{position:fixed;top: max(8px,env(safe-area-inset-top));right:8px;z-index:100;font-size:11px;padding:5px 9px}
+</style></head>
 <body>
+<div id="mn-auth"><section><img src="icon-192.png" alt=""><h1>MAGIC NOIR</h1><p>Beyond the Magic</p><p>家族だけの魔法の世界へ</p><form id="mn-login" hidden><label for="mn-email">メールアドレス</label><input id="mn-email" type="email" autocomplete="username" required><label for="mn-password">パスワード</label><input id="mn-password" type="password" autocomplete="current-password" required><button type="submit">ログイン</button></form><p id="mn-status" role="status">接続を確認しています…</p></section></div><button id="mn-exit" hidden>ログアウト</button>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v10h4.5v-5h3v5H18V10"/></symbol>
@@ -706,6 +713,26 @@ let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();refre
 </script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }
+</script>
+<script type="module">
+const gate=document.getElementById('mn-auth'), form=document.getElementById('mn-login'), status=document.getElementById('mn-status'), exit=document.getElementById('mn-exit');
+let client;
+function lock(message){document.documentElement.classList.remove('mn-authorized');gate.hidden=false;exit.hidden=true;status.textContent=message;}
+async function verify(){
+ const {data:{user},error}=await client.auth.getUser();
+ if(error||!user){lock('メールアドレスとパスワードでログインしてください。');form.hidden=false;return;}
+ const result=await client.from('members').select('id,display_name,role').eq('user_id',user.id).maybeSingle();
+ if(result.error||!result.data){await client.auth.signOut({scope:'local'});lock('家族メンバーの登録を確認できません。管理者にお問い合わせください。');form.hidden=false;return;}
+ gate.hidden=true;exit.hidden=false;document.documentElement.classList.add('mn-authorized');form.reset();
+}
+try{
+ const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ client=createClient('https://uctlowcmlyezfzliwtna.supabase.co','sb_publishable_2Pq-dC9MS0tAPM3cuf5rZQ_9bDyh3wr');
+ form.addEventListener('submit',async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;status.textContent='ログイン中…';try{const {error}=await client.auth.signInWithPassword({email:document.getElementById('mn-email').value.trim(),password:document.getElementById('mn-password').value});if(error){lock('ログインできません。入力内容や通信状況を確認してください。');return;}await verify();}catch{lock('通信エラーです。再度お試しください。');}finally{b.disabled=false;}});
+ exit.addEventListener('click',async()=>{lock('ログアウト中…');form.hidden=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;form.reset();form.hidden=false;status.textContent='ログアウトしました。';}catch{status.textContent='ログアウトできませんでした。ページを再読み込みしてください。';}});
+ client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){lock('ログアウトしました。');form.hidden=false;}});
+ await verify();
+}catch{lock('接続できません。インターネット接続を確認し、ページを再読み込みしてください。');}
 </script>
 </body>
 </html>

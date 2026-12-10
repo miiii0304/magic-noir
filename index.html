@@ -343,7 +343,7 @@ textarea.inp{min-height:110px;resize:vertical;font-size:13px;line-height:1.5}
 
 <script>
 {
-const VERSION='1.3.0';
+const VERSION='1.4.0';
 const KEY='magicnoir.data.v1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -449,7 +449,7 @@ const spell=()=>{const d=new Date(),s=new Date(d.getFullYear(),0,0);return SPELL
 const greet=()=>{const h=new Date().getHours();return h<5?'素敵な夜を':h<11?'おはようございます':h<18?'こんにちは':'こんばんは'};
 
 /* ---------- 表示 ---------- */
-const MENU=[['countdown','hourglass','COUNTDOWN','カウントダウン',0],['savings','coins','SAVINGS','ディズニー貯金',0],['journey','journey','TRIP PLAN','旅行計画',0],['park','park','PARK GUIDE','パーク攻略',2],['collection','gem','COLLECTION','コレクション',3],['wish','star','WISH LIST','欲しいもの',3],['gourmet','cup','GOURMET','パークフード',3],['memories','album','MEMORIES','思い出アルバム',3],['news','news','MAGIC NEWS','最新情報',4],['options','gear','SETTINGS','設定',0]];
+const MENU=[['countdown','hourglass','COUNTDOWN','カウントダウン',0],['savings','coins','SAVINGS','ディズニー貯金',0],['journey','journey','TRIP PLAN','旅行計画',0],['park','park','PARK GUIDE','パーク攻略',2],['collection','gem','COLLECTION','コレクション',3],['wish','star','WISH LIST','欲しいもの',3],['gourmet','cup','GOURMET','パークフード',3],['memories','album','MEMORIES','思い出アルバム',0],['news','news','MAGIC NEWS','最新情報',4],['options','gear','SETTINGS','設定',0]];
 
 const SCENE=`<svg viewBox="0 0 400 210" role="img" aria-label="月夜に浮かぶお城">
 <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22305c"/><stop offset="1" stop-color="#0b1332"/></linearGradient>
@@ -597,7 +597,14 @@ async function changePlan(tid,fn){return cloudWrite(async(c,m)=>{const q=c.from(
 function planForm(kind,item){const tid=selectedTrip,x=item||{};const field=(name,label,type='text')=>`<label class="fl"><span>${label}</span><input class="inp" name="${name}" type="${type}" ${type==='number'?'min="0" step="1" max="999999999"':''} ${name==='title'?'required':''} value="${esc(x[name]??'')}"></label>`;
  openModal(`<form><h2>${planKinds[kind]}</h2>${field('title','名称・予定')}${field('date','日付','date')}${field('time','時間','time')}${field('place','場所・到着地')}${field('ref','予約番号・便名')}${field('deadline','予約開始日','date')}${field('budget','予定金額（円）','number')}${field('actual','実際の金額（円）','number')}<label class="fl"><span>メモ（到着時刻など）</span><textarea class="inp" name="note">${esc(x.note||'')}</textarea></label><label class="check"><input type="checkbox" name="done" ${x.done?'checked':''}>予約済み・完了</label>${foot()}</form>`,fd=>{const o={id:x.id||uid(),kind,done:!!fd.get('done')};for(const k of ['title','date','time','place','ref','deadline','note'])o[k]=String(fd.get(k)||'').trim();for(const k of ['budget','actual'])o[k]=Number(fd.get(k)||0);if(!o.title)return false;return changePlan(tid,items=>item?items.map(y=>y.id===o.id?o:y):[...items,o])});}
 
-const VIEWS={home:vHome,countdown:vCountdown,savings:vSavings,options:vOptions,journey:vJourney};
+let memoryTrip='';
+const memories=t=>Array.isArray(t?.memories)?t.memories:[];
+function vMemories(){const t=S.trips.find(x=>x.id===memoryTrip)||S.trips[0];if(!t)return `<header class="ptitle"><h1>MEMORIES</h1></header><section class="card"><p>旅行を登録してアルバムを作りましょう。</p><button class="btn" data-act="add-trip">旅行を登録</button></section>`;memoryTrip=t.id;return `<header class="ptitle"><h1>MEMORIES</h1><p>思い出アルバム</p></header><section class="card"><label class="fl"><span>旅行を選択</span><select class="inp" id="memory-trip">${S.trips.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(x.title||destLabel(x)[1])}</option>`).join('')}</select></label><p>${memories(t).length}枚 ｜ 家族限定・圧縮保存</p><button class="btn solid" data-act="memory-add">＋ 写真を追加</button><p class="small mute">ホームのお気に入り写真は端末内に残ります。</p></section>${memories(t).map(x=>`<article class="card"><img data-memory-path="${esc(x.path)}" alt="思い出写真" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px" loading="lazy"><p style="white-space:pre-wrap">${esc(x.note||'')}</p><div class="row"><button class="btn" data-act="memory-star" data-id="${esc(x.id)}">${x.star?'★ お気に入り':'☆ お気に入り'}</button><button class="btn" data-act="memory-edit" data-id="${esc(x.id)}">編集</button><button class="btn" data-act="memory-delete" data-id="${esc(x.id)}">削除</button></div></article>`).join('')}`}
+async function memoryUpdate(c,m,tid,fn){const q=c.from('trips'),r=await q.select('data,updated_at').eq('family_id',m.family_id).eq('id',tid).single();if(r.error)throw r.error;return q.update({data:{...r.data.data,memories:fn(memories(r.data.data))},updated_at:new Date().toISOString()}).eq('family_id',m.family_id).eq('id',tid).eq('updated_at',r.data.updated_at).select('id').single()}
+function memoryForm(x){const tid=memoryTrip;openModal(`<form><h2>MEMORIES</h2>${x?'':'<label class="fl"><span>写真（1枚）</span><input class="inp" type="file" name="photo" accept="image/*" required></label>'}<label class="fl"><span>思い出・コメント</span><textarea class="inp" name="note" maxlength="2000">${esc(x?.note||'')}</textarea></label>${foot()}</form>`,fd=>cloudWrite(async(c,m)=>{const note=String(fd.get('note')||'');if(x)return memoryUpdate(c,m,tid,a=>a.map(y=>y.id===x.id?{...y,note}:y));const id=crypto.randomUUID(),path=m.family_id+'/'+id+'.jpg',blob=await (await fetch(await readImage(fd.get('photo'),1400))).blob();if(blob.size>1500000)throw Error('写真サイズ');const bucket=c.storage.from('magic-noir-photos'),u=await bucket.upload(path,blob,{contentType:'image/jpeg',upsert:false});if(u.error)throw u.error;const r=await memoryUpdate(c,m,tid,a=>[...a,{id,path,note,star:false}]);if(r.error)console.error('写真の登録確認が必要',r.error);return r}))}
+async function hydrateMemories(root){if(!cloud)return;const c=cloud.client,m=cloud.me;for(const el of $$('[data-memory-path]',root)){if(!el.isConnected)break;const path=el.dataset.memoryPath;if(!path.startsWith(m.family_id+'/'))continue;try{const r=await c.storage.from('magic-noir-photos').createSignedUrl(path,120);if(!r.error&&el.isConnected)el.src=r.data.signedUrl}catch(e){console.warn(e)}}}
+
+const VIEWS={home:vHome,countdown:vCountdown,savings:vSavings,options:vOptions,journey:vJourney,memories:vMemories};
 let cur='home',tick=0;
 function render(v,keep){
  cur=v;const app=$('#app');app.innerHTML=VIEWS[v]();
@@ -605,7 +612,7 @@ function render(v,keep){
  if(v!=='home')document.body.classList.toggle('magicday',tripStatus(nextTrip())?.mode==='today');
  if(!keep){app.classList.remove('fade');void app.offsetWidth;if(animOn())app.classList.add('fade');scrollTo(0,0)}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{$$('[data-off]').forEach(c=>c.style.strokeDashoffset=c.dataset.off);$$('[data-w]').forEach(b=>b.style.width=b.dataset.w+'%')}));
- hydrate(app);startTick();
+ hydrate(app);hydrateMemories(app);startTick();
 }
 function route(){const h=location.hash.slice(1);render(VIEWS[h]?h:'home')}
 const refresh=()=>render(cur,true);
@@ -724,6 +731,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(['add-entry','edit-entry','del-entry','goal','add-member','edit-member','del-member','masu','undo-masu'].includes(a)){if(!cloud||busy){toast('同期中です。少し待ってください');return}if(['masu','undo-masu','edit-member'].includes(a)&&!own(id)){toast('自分の記録のみ編集できます');return}if(['edit-entry','del-entry'].includes(a)&&!own(S.savings.entries.find(x=>x.id===id)?.memberId)){toast('自分の記録のみ編集できます');return}if(a==='goal'&&cloud.me.role!=='admin'){toast('目標は管理者が設定できます');return}}
  const trip=()=>S.trips.find(t=>t.id===id),ent=()=>S.savings.entries.find(x=>x.id===id);
  switch(a){
+ case'memory-add':memoryForm();break;
+ case'memory-edit':{const x=memories(S.trips.find(t=>t.id===memoryTrip)).find(x=>x.id===id);if(x)memoryForm(x);break}
+ case'memory-star':cloudWrite((c,m)=>memoryUpdate(c,m,memoryTrip,a=>a.map(x=>x.id===id?{...x,star:!x.star}:x)));break;
+ case'memory-delete':{const tid=memoryTrip,x=memories(S.trips.find(t=>t.id===tid)).find(x=>x.id===id);if(x)confirmBox('DELETE','写真を削除しますか？','削除する',()=>cloudWrite(async(c,m)=>{const r=await memoryUpdate(c,m,tid,a=>a.filter(y=>y.id!==id));if(r.error)return r;const d=await c.storage.from('magic-noir-photos').remove([x.path]);if(d.error)console.warn(d.error);return r}),1);break}
  case'plan-add':planForm(b.dataset.kind);break;
  case'plan-edit':{const x=planItems(S.trips.find(t=>t.id===selectedTrip)).find(x=>x.id===id);if(x)planForm(x.kind,x);break}
  case'plan-toggle':changePlan(selectedTrip,items=>items.map(x=>x.id===id?{...x,done:!x.done}:x));break;
@@ -731,7 +742,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'soon':toast(`${b.dataset.name}は STEP ${b.dataset.step} で追加予定です`);break;
  case'add-trip':tripForm();break;
  case'edit-trip':if(trip())tripForm(trip());break;
- case'del-trip':confirmBox('DELETE','この旅行を削除しますか？','削除する',()=>cloudWrite((c,m)=>c.from('trips').delete().eq('family_id',m.family_id).eq('id',id).select('id').single()),1);break;
+ case'del-trip':if(memories(trip()).length){toast('先にアルバムの写真を削除してください');break}confirmBox('DELETE','この旅行を削除しますか？','削除する',()=>cloudWrite((c,m)=>c.from('trips').delete().eq('family_id',m.family_id).eq('id',id).select('id').single()),1);break;
  case'add-entry':entryForm();break;
  case'edit-entry':if(ent())entryForm(ent());break;
  case'del-entry':confirmBox('DELETE','この貯金記録を削除しますか？','削除する',()=>deleteCloud(id),1);break;
@@ -749,7 +760,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(fd.get('w').trim()!=='しょきか'){toast('「しょきか」と入力してください');return false}const savings=S.savings,trips=S.trips;S=fresh();if(cloud){S.savings=savings;S.trips=trips;}await PhotoDB.clear();save();applyPrefs();location.hash='#home';route();toast('初期化しました')});break;
  }});
 document.addEventListener('change',async e=>{const t=e.target;
- if(t.id==='plan-trip'){selectedTrip=t.value;refresh()}
+ if(t.id==='memory-trip'){memoryTrip=t.value;refresh()}
+ else if(t.id==='plan-trip'){selectedTrip=t.value;refresh()}
  else if(t.dataset.file==='fav'&&t.files.length)addPhotos([...t.files]);
  else if(t.dataset.file==='bg'&&t.files[0]){try{const d=await readImage(t.files[0],2000),id='bg_'+uid(),old=S.prefs.bg;await PhotoDB.put(id,d);S.prefs.bg=id;save();if(old)PhotoDB.del(old);applyBg();refresh();toast('背景写真を変更しました')}catch(er){toast('写真を読み込めませんでした')}}
  else if(t.dataset.file==='restore'&&t.files[0]){const txt=await t.files[0].text();t.value='';restoreFrom(txt)}

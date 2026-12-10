@@ -1,4 +1,4 @@
-const CACHE='magic-noir-shell-v5';
+const CACHE='magic-noir-shell-v6';
 const ROOT=new URL('./',self.location.href).href;
 const INDEX=new URL('index.html',ROOT).href;
 const FILES=['index.html','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'].map(x=>new URL(x,ROOT).href);

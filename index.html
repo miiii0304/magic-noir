@@ -341,7 +341,7 @@ textarea.inp{min-height:110px;resize:vertical;font-size:13px;line-height:1.5}
 
 <script>
 {
-const VERSION='1.1.0';
+const VERSION='1.2.0';
 const KEY='magicnoir.data.v1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -381,6 +381,24 @@ let S=migrate(Store.load());
 const save=()=>Store.save(S);
 let cloud=null, busy=false;
 window.mnUpdateSafe=()=>!busy&&$('#modal').hidden&&!document.querySelector('#mn-login button:disabled')&&!document.activeElement?.matches('input,textarea,select,[contenteditable=true]');
+const tripMigrationKey=family=>'magicnoir.trips.migrated.v1.'+family;
+async function pullTrips(migrateLocal=false){
+ const {client,me}=cloud, key=tripMigrationKey(me.family_id);
+ if(migrateLocal&&!localStorage.getItem(key)){
+  const local=S.trips.filter(t=>t&&typeof t.id==='string'&&t.id);
+  if(local.length){
+   localStorage.setItem(key+'.backup',JSON.stringify(local));
+   for(let i=0;i<local.length;i+=100){
+    const r=await client.from('trips').upsert(local.slice(i,i+100).map(t=>({id:t.id,family_id:me.family_id,data:t})),{onConflict:'family_id,id',ignoreDuplicates:true});
+    if(r.error)throw r.error;
+   }
+  }
+  localStorage.setItem(key,'1');
+ }
+ const rows=[];
+ for(let i=0;;i+=500){const r=await client.from('trips').select('id,data').eq('family_id',me.family_id).order('id').range(i,i+499);if(r.error)throw r.error;rows.push(...r.data);if(r.data.length<500)break;}
+ S.trips=rows.map(r=>({...r.data,id:r.id}));
+}
 async function pullSavings(){
  if(!cloud)return;
  const {client,me}=cloud;
@@ -388,9 +406,9 @@ async function pullSavings(){
  for(const r of [f,m,e])if(r.error)throw r.error;
  if(e.data.length>=10000)throw Error('履歴上限');
  S.savings={goal:f.data.savings_goal,goalMode:f.data.goal_mode,goalDate:f.data.goal_date||'',members:m.data.map(x=>({id:x.id,name:x.display_name,icon:x.icon,unit:x.unit})),entries:e.data.map(x=>({id:x.id,memberId:x.member_id,amount:x.amount,date:x.date,note:x.note,src:x.src,createdAt:x.created_at}))};
- save();refresh();
+ await pullTrips();save();refresh();
 }
-window.mnCloudStart=async(client,me)=>{cloud={client,me};try{await pullSavings()}catch(e){cloud=null;throw e}};
+window.mnCloudStart=async(client,me)=>{cloud={client,me};busy=true;try{await pullTrips(true);await pullSavings()}catch(e){cloud=null;throw e}finally{busy=false}};
 window.mnCloudStop=()=>{cloud=null;};
 async function cloudWrite(fn){if(!cloud||busy){toast('通信中、または未接続です');return false}busy=true;try{const r=await fn(cloud.client,cloud.me);if(r.error)throw r.error;await pullSavings();toast('クラウドに保存しました');checkGoal();return true}catch(e){console.error(e);toast('保存または同期を確認できません。再読み込みしてください');return false}finally{busy=false}}
 const own=id=>cloud&&cloud.me.id===id;
@@ -620,12 +638,11 @@ function tripForm(tr){const t=tr||{dest:'land'};
  <label class="fl" id="ovw" ${t.dest==='overseas'?'':'hidden'}><span>海外パーク名</span><input class="inp" name="overseas" maxlength="40" value="${esc(t.overseas||'')}" placeholder="例：カリフォルニア"></label>
  <label class="check"><input type="checkbox" name="undecided" ${t.undecided?'checked':''}>日程はまだ決まっていない</label>
  <div class="two" id="dts" ${t.undecided?'hidden':''}><label class="fl"><span>出発日</span><input class="inp" type="date" name="start" value="${esc(t.start||'')}"></label><label class="fl"><span>最終日（任意）</span><input class="inp" type="date" name="end" value="${esc(t.end||'')}"></label></div>
- <label class="fl"><span>メモ（任意）</span><input class="inp" name="memo" maxlength="80" value="${esc(t.memo||'')}"></label>${foot()}</form>`,(fd)=>{
-  const o={id:tr?tr.id:uid(),title:fd.get('title').trim(),dest:fd.get('dest')||'land',overseas:fd.get('overseas').trim(),undecided:!!fd.get('undecided'),start:fd.get('start')||'',end:fd.get('end')||'',memo:fd.get('memo').trim()};
+ <label class="fl"><span>ホテル（任意）</span><input class="inp" name="hotel" maxlength="80" value="${esc(t.hotel||'')}"></label><label class="fl"><span>メモ（任意）</span><input class="inp" name="memo" maxlength="80" value="${esc(t.memo||'')}"></label>${foot()}</form>`,(fd)=>{
+  const o={id:tr?tr.id:uid(),title:fd.get('title').trim(),dest:fd.get('dest')||'land',overseas:fd.get('overseas').trim(),undecided:!!fd.get('undecided'),start:fd.get('start')||'',end:fd.get('end')||'',hotel:fd.get('hotel').trim(),memo:fd.get('memo').trim()};
   if(!o.undecided&&!o.start){toast('出発日を入れるか「日程未定」にチェックしてください');return false}
   if(o.end&&o.start&&o.end<o.start){toast('最終日は出発日より後にしてください');return false}
-  if(tr)Object.assign(tr,o);else S.trips.push(o);save();refresh();toast(tr?'旅行を更新しました':'旅行を登録しました');
-  if(!tr&&o.start&&o.start>=today())burst(innerWidth/2,innerHeight/2,26)});
+  return cloudWrite((c,m)=>tr?c.from('trips').update({data:{...tr,...o},updated_at:new Date().toISOString()}).eq('family_id',m.family_id).eq('id',o.id).select('id').single():c.from('trips').insert({id:o.id,family_id:m.family_id,data:o})).then(ok=>{if(ok&&!tr&&o.start&&o.start>=today())burst(innerWidth/2,innerHeight/2,26);return ok})});
  const sh=$('#sheet');sh.addEventListener('change',e=>{if(e.target.name==='dest')$('#ovw').hidden=e.target.value!=='overseas';if(e.target.name==='undecided')$('#dts').hidden=e.target.checked})}
 
 function entryForm(en){const e=en||{memberId:cloud?.me.id,amount:'',date:today(),note:''};
@@ -682,8 +699,8 @@ async function doBackup(){const json=await buildBackup(),fn=`magic-noir-backup-$
 function restoreFrom(text){let o;try{o=JSON.parse(text)}catch(e){toast('ファイルの形式が正しくありません');return}
  if(!o||o.app!=='MAGIC NOIR'||!o.data){toast('MAGIC NOIRのバックアップではないようです');return}
  const when=o.exportedAt?new Date(o.exportedAt).toLocaleString('ja-JP'):'不明';
- confirmBox('RESTORE',`${esc(when)} のバックアップに戻します。今のデータはすべて置き換わります。よろしいですか？`,'復元する',async()=>{
-  const savings=S.savings;S=migrate(o.data);if(cloud)S.savings=savings;await PhotoDB.clear();for(const [id,d] of Object.entries(o.photos||{}))if(typeof d==='string'&&d.startsWith('data:image/'))await PhotoDB.put(id,d);
+ confirmBox('RESTORE',`${esc(when)} のバックアップに戻します。端末内の設定・写真を置き換えます。クラウド貯金・旅行は変更しません。よろしいですか？`,'復元する',async()=>{
+  const savings=S.savings,trips=S.trips;S=migrate(o.data);if(cloud){S.savings=savings;S.trips=trips;}await PhotoDB.clear();for(const [id,d] of Object.entries(o.photos||{}))if(typeof d==='string'&&d.startsWith('data:image/'))await PhotoDB.put(id,d);
   save();applyPrefs();route();toast('データを復元しました')})}
 
 /* ---------- 操作 ---------- */
@@ -694,7 +711,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'soon':toast(`${b.dataset.name}は STEP ${b.dataset.step} で追加予定です`);break;
  case'add-trip':tripForm();break;
  case'edit-trip':if(trip())tripForm(trip());break;
- case'del-trip':confirmBox('DELETE','この旅行を削除しますか？','削除する',()=>{S.trips=S.trips.filter(t=>t.id!==id);save();refresh();toast('削除しました')},1);break;
+ case'del-trip':confirmBox('DELETE','この旅行を削除しますか？','削除する',()=>cloudWrite((c,m)=>c.from('trips').delete().eq('family_id',m.family_id).eq('id',id).select('id').single()),1);break;
  case'add-entry':entryForm();break;
  case'edit-entry':if(ent())entryForm(ent());break;
  case'del-entry':confirmBox('DELETE','この貯金記録を削除しますか？','削除する',()=>deleteCloud(id),1);break;
@@ -708,8 +725,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'bg-reset':{const old=S.prefs.bg;S.prefs.bg=null;save();if(old)PhotoDB.del(old);applyBg();refresh();toast('背景を星空に戻しました');break}
  case'backup':doBackup();break;
  case'restore-text':openModal(`<form><h2>RESTORE</h2><p class="sub">バックアップの文字をまるごと貼り付けてください。</p><textarea class="inp" name="t" required placeholder='{"app":"MAGIC NOIR", ...'></textarea>${foot('次へ')}</form>`,fd=>{const t=fd.get('t');setTimeout(()=>restoreFrom(t),300)});break;
- case'reset':openModal(`<form><h2>RESET</h2><p class="sub">端末内の旅行・写真・設定が消え（クラウド貯金は残ります）、元に戻せません。必要ならバックアップを先に保存してください。<br>続けるには「しょきか」と入力してください。</p><input class="inp" name="w" autocomplete="off"><div class="mact"><button type="button" class="btn ghost" data-close>やめる</button><button class="btn danger">初期化する</button></div></form>`,async fd=>{
-  if(fd.get('w').trim()!=='しょきか'){toast('「しょきか」と入力してください');return false}const savings=S.savings;S=fresh();if(cloud)S.savings=savings;await PhotoDB.clear();save();applyPrefs();location.hash='#home';route();toast('初期化しました')});break;
+ case'reset':openModal(`<form><h2>RESET</h2><p class="sub">端末内の写真・設定が消え（クラウド貯金・旅行は残ります）、元に戻せません。必要ならバックアップを先に保存してください。<br>続けるには「しょきか」と入力してください。</p><input class="inp" name="w" autocomplete="off"><div class="mact"><button type="button" class="btn ghost" data-close>やめる</button><button class="btn danger">初期化する</button></div></form>`,async fd=>{
+  if(fd.get('w').trim()!=='しょきか'){toast('「しょきか」と入力してください');return false}const savings=S.savings,trips=S.trips;S=fresh();if(cloud){S.savings=savings;S.trips=trips;}await PhotoDB.clear();save();applyPrefs();location.hash='#home';route();toast('初期化しました')});break;
  }});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.dataset.file==='fav'&&t.files.length)addPhotos([...t.files]);
@@ -752,7 +769,7 @@ async function verify(){
  if(error||!user){lock('メールアドレスとパスワードでログインしてください。');form.hidden=false;return;}
  const result=await client.from('members').select('id,display_name,role,family_id').eq('user_id',user.id).maybeSingle();
  if(result.error||!result.data){await client.auth.signOut({scope:'local'});lock('家族メンバーの登録を確認できません。管理者にお問い合わせください。');form.hidden=false;return;}
- try{await window.mnCloudStart(client,result.data)}catch(e){console.error(e);lock('貯金データに接続できません。設定と通信を確認してください。');form.hidden=false;return;}
+ try{await window.mnCloudStart(client,result.data)}catch(e){console.error(e);lock('共有データに接続できません。設定と通信を確認してください。');form.hidden=false;return;}
  gate.hidden=true;exit.hidden=false;document.documentElement.classList.add('mn-authorized');form.reset();
 }
 try{

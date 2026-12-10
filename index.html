@@ -343,7 +343,7 @@ textarea.inp{min-height:110px;resize:vertical;font-size:13px;line-height:1.5}
 
 <script>
 {
-const VERSION='1.5.0';
+const VERSION='1.6.0';
 const KEY='magicnoir.data.v1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -572,9 +572,10 @@ function vOptions(){
  ${th.map(([k,en,jp,a,b])=>`<label><input type="radio" name="theme" value="${k}" ${S.prefs.theme===k?'checked':''}><i style="background:linear-gradient(135deg,${a},${b});box-shadow:inset 0 0 0 1px rgba(216,188,128,.4)"></i><span>${en}</span><small>${jp}</small></label>`).join('')}
  <label class="off"><i style="background:linear-gradient(135deg,#0f2a22,#5a1b22)"></i><span>Holiday Night</span><small>クリスマス｜準備中</small></label>
  <label class="off"><i style="background:linear-gradient(135deg,#1a0f2e,#5b3412)"></i><span>Haunted Moon</span><small>ハロウィン｜準備中</small></label></div></section>
- <section class="card"><h3>BACKUP<small>バックアップ</small></h3><p>旅行・貯金・設定・写真をまとめて1つのファイル（JSON形式）に保存します。機種変更やもしもの時のために、ときどき保存しておくと安心です。</p>
+ <section class="card"><h3>BACKUP<small>バックアップ</small></h3><p>クラウドの最新の旅行・貯金・アルバム写真と端末の設定・写真をJSONに保存します（管理者のみ）。個人情報を含むため安全な場所に保管してください。</p>
  <div class="row"><button class="btn solid" data-act="backup">${icon('down')}バックアップを保存</button></div></section>
- <section class="card"><h3>RESTORE<small>データ復元</small></h3><p>保存したバックアップファイルを選ぶと、その時点のデータに戻ります。今のデータは置き換わります。</p>
+ <section class="card"><h3>STORAGE<small>アルバム容量</small></h3><p>${S.trips.reduce((n,t)=>n+memories(t).length,0)}枚の登録写真</p><button class="btn" data-act="storage-check">写真容量を確認</button><p class="small mute">登録済み写真の容量のみ。未使用ファイルやサービス全体の使用量はSupabaseで確認してください。</p></section>
+ <section class="card"><h3>RESTORE<small>データ復元</small></h3><p>端末の設定・お気に入り写真のみ復元します。クラウドの貯金・旅行・アルバムは上書きしません。クラウド復旧は管理者による個別対応が必要です。</p>
  <div class="row"><label class="btn filebtn">${icon('up')}ファイルから復元<input type="file" accept=".json,application/json,text/plain" data-file="restore"></label><button class="btn ghost" data-act="restore-text">${icon('copy')}テキストを貼り付けて復元</button></div></section>
  <section class="card"><h3>INSTALL<small>ホーム画面に追加</small></h3><p>iPhone：Safariでこのアプリのページを開き、共有ボタン →「ホーム画面に追加」。Windows：Edge/Chromeのアドレスバー右の「アプリをインストール」。<br>アプリとして単独で使うための公開設定は、確認後のステップでご案内します。</p></section>
  <section class="card"><h3>DATA<small>保存場所</small></h3><p>${Store.ok?'貯金・旅行・旅行アルバムはクラウド保存。ホームのお気に入り写真・その他の設定は端末内に保存されます。':'この環境ではデータを保存できないようです。閉じる前に必ずバックアップを保存してください。'}</p>
@@ -717,18 +718,19 @@ function applyPrefs(){document.documentElement.dataset.mtheme=S.prefs.theme;docu
 /* ---------- バックアップ ---------- */
 let DL=null;
 if(window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}
-async function buildBackup(){const ids=[...new Set([...S.favs,S.prefs.bg].filter(Boolean))],photos={};for(const id of ids){const d=await PhotoDB.get(id);if(d)photos[id]=d}
- return JSON.stringify({app:'MAGIC NOIR',format:1,version:VERSION,exportedAt:new Date().toISOString(),data:S,photos})}
-async function doBackup(){const json=await buildBackup(),fn=`magic-noir-backup-${today()}.json`;
+async function albumFiles(includeData){const {client,me}=cloud, bucket=client.storage.from('magic-noir-photos'),files={};let bytes=0,count=0;const paths=[...new Set(S.trips.flatMap(t=>memories(t).map(x=>x.path)))];for(const path of paths){if(typeof path!=='string'||!path.startsWith(me.family_id+'/'))throw Error('写真パス');const r=await bucket.download(path);if(r.error)throw r.error;bytes+=r.data.size;count++;if(includeData){if(bytes>40*1024*1024)throw Error('写真が40MBを超えています。Supabaseから個別に保存してください');files[path]=await new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result);f.onerror=reject;f.readAsDataURL(r.data)})}}return {files,bytes,count}}
+async function storageCheck(){if(!cloud||busy)return toast('同期中または未接続です');busy=true;try{await pullSavings();const r=await albumFiles(false);alert(`登録写真 ${r.count}枚 / ${(r.bytes/1048576).toFixed(2)} MB`)}catch(e){console.error(e);toast('容量を確認できませんでした')}finally{busy=false}}
+async function buildBackup(){const ids=[...new Set([...S.favs,S.prefs.bg].filter(Boolean))],photos={};for(const id of ids){const d=await PhotoDB.get(id);if(!d)throw Error('端末写真を取得できません');photos[id]=d}const album=await albumFiles(true);return JSON.stringify({app:'MAGIC NOIR',format:2,version:VERSION,exportedAt:new Date().toISOString(),familyId:cloud.me.family_id,data:S,photos,albumPhotos:album.files})}
+async function doBackup(){if(!cloud||cloud.me.role!=='admin'||busy)return toast('管理者でログインし、同期完了後に実行してください');busy=true;let json;try{toast('バックアップを準備しています');await pullSavings();json=await buildBackup()}catch(e){console.error(e);toast('バックアップ失敗：'+(e.message||'通信エラー'));return}finally{busy=false}const fn=`magic-noir-backup-${today()}.json`;
  if(DL){try{await DL.save({filename:fn,data:json});toast('バックアップを保存しました');return}catch(e){if(e&&e.code==='declined'){toast('保存をキャンセルしました');return}}}
  if(window.self===window.top){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('バックアップを保存しました');return}catch(e){}}
  openModal(`<form><h2>BACKUP</h2><p class="sub">この画面ではファイルを直接保存できないため、下の文字をまるごとコピーして、メモアプリなどに貼り付けて保存してください。復元するときは「テキストを貼り付けて復元」を使います。</p><textarea class="inp" readonly id="bkt"></textarea><div class="mact"><button type="button" class="btn ghost" data-close>閉じる</button><button type="button" class="btn solid" id="cpy">${icon('copy')}コピーする</button></div></form>`);
  $('#bkt').value=json;$('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(json);toast('コピーしました')}catch(e){$('#bkt').select();toast('文字を長押ししてコピーしてください')}}}
 function restoreFrom(text){let o;try{o=JSON.parse(text)}catch(e){toast('ファイルの形式が正しくありません');return}
- if(!o||o.app!=='MAGIC NOIR'||!o.data){toast('MAGIC NOIRのバックアップではないようです');return}
+ if(!cloud||busy){toast('ログインして同期完了後に復元してください');return}if(!o||o.app!=='MAGIC NOIR'||!o.data||(o.familyId&&o.familyId!==cloud.me.family_id)){toast('MAGIC NOIRのバックアップではないようです');return}
  const when=o.exportedAt?new Date(o.exportedAt).toLocaleString('ja-JP'):'不明';
  confirmBox('RESTORE',`${esc(when)} のバックアップに戻します。端末内の設定・写真を置き換えます。クラウド貯金・旅行は変更しません。よろしいですか？`,'復元する',async()=>{
-  const savings=S.savings,trips=S.trips;S=migrate(o.data);if(cloud){S.savings=savings;S.trips=trips;}await PhotoDB.clear();for(const [id,d] of Object.entries(o.photos||{}))if(typeof d==='string'&&d.startsWith('data:image/'))await PhotoDB.put(id,d);
+  const savings=S.savings,trips=S.trips,next=migrate(o.data),map={};for(const id of new Set([...next.favs,next.prefs.bg].filter(Boolean))){const d=o.photos?.[id];if(typeof d!=='string'||!d.startsWith('data:image/')){toast('復元用写真が不足しています');return false}const newId='restore_'+uid();if(!await PhotoDB.put(newId,d)){toast('写真を保存できません');return false}map[id]=newId}next.favs=next.favs.map(id=>map[id]);next.prefs.bg=map[next.prefs.bg]||null;S=next;S.savings=savings;S.trips=trips;
   save();applyPrefs();route();toast('データを復元しました')})}
 
 /* ---------- 操作 ---------- */
@@ -742,7 +744,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'memory-add':memoryForm();break;
  case'memory-edit':{const x=memories(S.trips.find(t=>t.id===memoryTrip)).find(x=>x.id===id);if(x)memoryForm(x);break}
  case'memory-star':cloudWrite((c,m)=>memoryUpdate(c,m,memoryTrip,a=>a.map(x=>x.id===id?{...x,star:!x.star}:x)));break;
- case'memory-delete':{const tid=memoryTrip,x=memories(S.trips.find(t=>t.id===tid)).find(x=>x.id===id);if(x)confirmBox('DELETE','写真を削除しますか？','削除する',()=>cloudWrite(async(c,m)=>{const r=await memoryUpdate(c,m,tid,a=>a.filter(y=>y.id!==id));if(r.error)return r;const d=await c.storage.from('magic-noir-photos').remove([x.path]);if(d.error)console.warn(d.error);return r}),1);break}
+ case'memory-delete':{if(!cloud||cloud.me.role!=='admin'){toast('写真の削除は管理者のみです');break}const tid=memoryTrip,x=memories(S.trips.find(t=>t.id===tid)).find(x=>x.id===id);if(x)confirmBox('DELETE','写真を削除しますか？','削除する',()=>cloudWrite(async(c,m)=>{const r=await memoryUpdate(c,m,tid,a=>a.filter(y=>y.id!==id));if(r.error)return r;const d=await c.storage.from('magic-noir-photos').remove([x.path]);if(d.error)console.warn(d.error);return r}),1);break}
  case'plan-add':planForm(b.dataset.kind);break;
  case'plan-edit':{const x=planItems(S.trips.find(t=>t.id===selectedTrip)).find(x=>x.id===id);if(x)planForm(x.kind,x);break}
  case'plan-toggle':changePlan(selectedTrip,items=>items.map(x=>x.id===id?{...x,done:!x.done}:x));break;
@@ -750,7 +752,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'soon':toast(`${b.dataset.name}は STEP ${b.dataset.step} で追加予定です`);break;
  case'add-trip':tripForm();break;
  case'edit-trip':if(trip())tripForm(trip());break;
- case'del-trip':if(memories(trip()).length){toast('先にアルバムの写真を削除してください');break}confirmBox('DELETE','この旅行を削除しますか？','削除する',()=>cloudWrite((c,m)=>c.from('trips').delete().eq('family_id',m.family_id).eq('id',id).select('id').single()),1);break;
+ case'del-trip':if(!cloud||cloud.me.role!=='admin'){toast('旅行の削除は管理者のみです');break}if(memories(trip()).length){toast('先にアルバムの写真を削除してください');break}confirmBox('DELETE','この旅行を削除しますか？','削除する',()=>cloudWrite((c,m)=>c.from('trips').delete().eq('family_id',m.family_id).eq('id',id).select('id').single()),1);break;
  case'add-entry':entryForm();break;
  case'edit-entry':if(ent())entryForm(ent());break;
  case'del-entry':confirmBox('DELETE','この貯金記録を削除しますか？','削除する',()=>deleteCloud(id),1);break;
@@ -763,6 +765,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'fav-del':confirmBox('REMOVE','この写真をお気に入りから外しますか？','外す',async()=>{S.favs=S.favs.filter(x=>x!==id);await PhotoDB.del(id);save();refresh()},1);break;
  case'bg-reset':{const old=S.prefs.bg;S.prefs.bg=null;save();if(old)PhotoDB.del(old);applyBg();refresh();toast('背景を星空に戻しました');break}
  case'backup':doBackup();break;
+ case'storage-check':storageCheck();break;
  case'restore-text':openModal(`<form><h2>RESTORE</h2><p class="sub">バックアップの文字をまるごと貼り付けてください。</p><textarea class="inp" name="t" required placeholder='{"app":"MAGIC NOIR", ...'></textarea>${foot('次へ')}</form>`,fd=>{const t=fd.get('t');setTimeout(()=>restoreFrom(t),300)});break;
  case'reset':openModal(`<form><h2>RESET</h2><p class="sub">端末内の写真・設定が消え（クラウド貯金・旅行は残ります）、元に戻せません。必要ならバックアップを先に保存してください。<br>続けるには「しょきか」と入力してください。</p><input class="inp" name="w" autocomplete="off"><div class="mact"><button type="button" class="btn ghost" data-close>やめる</button><button class="btn danger">初期化する</button></div></form>`,async fd=>{
   if(fd.get('w').trim()!=='しょきか'){toast('「しょきか」と入力してください');return false}const savings=S.savings,trips=S.trips;S=fresh();if(cloud){S.savings=savings;S.trips=trips;}await PhotoDB.clear();save();applyPrefs();location.hash='#home';route();toast('初期化しました')});break;
